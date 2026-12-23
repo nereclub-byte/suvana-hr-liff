@@ -134,14 +134,6 @@
       font-size: 13px;
     }
     .history-item:last-child { border-bottom: 0; }
-    .debug-box {
-      font-size: 11px;
-      color: var(--muted);
-      background: #eef2f1;
-      border-radius: 10px;
-      padding: 8px 10px;
-      word-break: break-all;
-    }
   </style>
 </head>
 <body>
@@ -239,15 +231,14 @@
       </div>
       <div id="leaveHistory">กำลังโหลดประวัติการลา...</div>
     </section>
-
-    <div id="debugBox" class="debug-box">debug: init...</div>
   </div>
 
   <script>
     const LIFF_ID = '2013373701-yKSKokQN';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxrvXVCMmsGACKPzww25AYcysIMo6T6QAQB1dGE0WDvxueEXohKg1LlzhBZQn8HrMDUIw/exec';
+
     const ALLOWED_TABS = ['leave', 'profile', 'summary'];
     const TAB_STORAGE_KEY = 'suvana_liff_requested_tab';
-    const SERVER_INITIAL_TAB = '<?= typeof initialTab !== "undefined" ? initialTab : "" ?>';
 
     const state = {
       lineUserId: '',
@@ -277,11 +268,9 @@
 
     function getRequestedTab() {
       const candidates = [
-        SERVER_INITIAL_TAB,
         extractTabFromString(window.location.search),
         extractTabFromString(window.location.hash),
-        extractTabFromString(window.location.href),
-        (typeof liff !== 'undefined' && liff.getDecodedIDToken) ? '' : ''
+        extractTabFromString(window.location.href)
       ];
       for (const raw of candidates) {
         const val = (raw || '').toLowerCase().trim();
@@ -292,13 +281,6 @@
       }
       const saved = (sessionStorage.getItem(TAB_STORAGE_KEY) || '').toLowerCase().trim();
       return ALLOWED_TABS.includes(saved) ? saved : '';
-    }
-
-    function updateDebug(extra = '') {
-      const el = document.getElementById('debugBox');
-      if (!el) return;
-      el.textContent =
-        `serverTab="${SERVER_INITIAL_TAB}" | saved="${sessionStorage.getItem(TAB_STORAGE_KEY) || ''}" | active="${state.activeTab}" | href=${window.location.href} ${extra}`;
     }
 
     function showAlert(msg, type = 'err') {
@@ -326,24 +308,30 @@
         document.getElementById('panel-' + name).classList.toggle('hidden', name !== target);
       });
 
-      updateDebug();
-
       if (target === 'summary' && state.lineUserId) {
         loadLeaveSummary();
       }
     }
 
-    function callServer(fnName, payload) {
-      return new Promise((resolve, reject) => {
-        if (typeof google === 'undefined' || !google.script || !google.script.run) {
-          reject(new Error('ไม่พบ google.script.run'));
-          return;
-        }
-        google.script.run
-          .withSuccessHandler(resolve)
-          .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
-          [fnName](payload);
+    async function callServer(fnName, payload) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
+            [fnName](payload);
+        });
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: fnName, payload })
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data && data.error) throw new Error(data.error);
+      return data;
     }
 
     async function loadEmployeeState() {
@@ -372,106 +360,4 @@
       try {
         const res = await callServer('getLeaveSummary', { lineUserId: state.lineUserId });
         const q = (res && res.quota) || {};
-        document.getElementById('quotaSick').textContent = q.sick ?? '-';
-        document.getElementById('quotaPersonal').textContent = q.personal ?? '-';
-        document.getElementById('quotaAnnual').textContent = q.annual ?? '-';
-        document.getElementById('lateCount').textContent = q.lateCount ?? 0;
-
-        const items = (res && res.history) || [];
-        if (!items.length) {
-          historyEl.textContent = 'ยังไม่มีประวัติการลา';
-          return;
-        }
-        historyEl.innerHTML = items.map((row) => `
-          <div class="history-item">
-            <strong>${row.type || '-'}</strong> • ${row.startDate || ''} ถึง ${row.endDate || ''}
-            <div style="color:var(--muted)">สถานะ: ${row.status || '-'} ${row.reason ? '— ' + row.reason : ''}</div>
-          </div>
-        `).join('');
-      } catch (err) {
-        historyEl.textContent = 'โหลดสรุปวันลาไม่สำเร็จ';
-        showAlert('โหลดสรุปวันลาไม่สำเร็จ: ' + err.message, 'err');
-      }
-    }
-
-    async function handleProfileSubmit(e) {
-      e.preventDefault();
-      hideAlert();
-      const btn = document.getElementById('btnProfileSave');
-      btn.disabled = true;
-      try {
-        await callServer('updateEmployeeProfile', {
-          lineUserId: state.lineUserId,
-          empCode: document.getElementById('empCode').value.trim(),
-          fullName: document.getElementById('fullName').value.trim(),
-          department: document.getElementById('department').value.trim(),
-          phone: document.getElementById('phone').value.trim()
-        });
-        state.isRegistered = true;
-        showAlert('บันทึกข้อมูลพนักงานเรียบร้อยแล้ว', 'ok');
-        await loadEmployeeState();
-      } catch (err) {
-        showAlert('บันทึกไม่สำเร็จ: ' + err.message, 'err');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleLeaveSubmit(e) {
-      e.preventDefault();
-      hideAlert();
-      if (!state.isRegistered) {
-        switchTab('profile');
-        showAlert('กรุณาลงทะเบียนข้อมูลพนักงานก่อนส่งใบลา', 'err');
-        return;
-      }
-      const btn = document.getElementById('btnLeaveSubmit');
-      btn.disabled = true;
-      try {
-        await callServer('submitLeaveRequest', {
-          lineUserId: state.lineUserId,
-          leaveType: document.getElementById('leaveType').value,
-          startDate: document.getElementById('startDate').value,
-          endDate: document.getElementById('endDate').value,
-          reason: document.getElementById('leaveReason').value.trim()
-        });
-        document.getElementById('leaveForm').reset();
-        showAlert('ส่งคำขอลาเรียบร้อยแล้ว', 'ok');
-      } catch (err) {
-        showAlert('ส่งใบลาไม่สำเร็จ: ' + err.message, 'err');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function initApp() {
-      const requestedTab = getRequestedTab();
-      switchTab(requestedTab || 'leave');
-
-      try {
-        await liff.init({ liffId: LIFF_ID });
-        if (!liff.isLoggedIn()) {
-          liff.login({ redirectUri: window.location.href });
-          return;
-        }
-        const profile = await liff.getProfile();
-        state.profile = profile;
-        state.lineUserId = profile.userId;
-
-        document.getElementById('displayName').textContent = profile.displayName || 'พนักงาน';
-        if (profile.pictureUrl) document.getElementById('avatar').src = profile.pictureUrl;
-
-        await loadEmployeeState();
-
-        const finalTab = getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
-        switchTab(finalTab);
-      } catch (err) {
-        showAlert('เริ่มต้น LIFF ไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)), 'err');
-        updateDebug('err=' + (err && err.message ? err.message : String(err)));
-      }
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
+        document
