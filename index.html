@@ -6,53 +6,84 @@
   <title>HR SUVANA GROUP - ระบบบริการพนักงาน</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
-    body { font-family: 'Sarabun', sans-serif; background: #0f1c3f; color: #333; margin: 0; padding: 16px; }
+    body { font-family: 'Sarabun', 'Noto Sans Myanmar', sans-serif; background: #0f1c3f; color: #333; margin: 0; padding: 16px; }
     .card { background: #fff; border-radius: 12px; padding: 20px; max-width: 500px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     h2 { color: #0f1c3f; text-align: center; margin-top: 0; border-bottom: 2px solid #d4af37; padding-bottom: 10px; }
     label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
     input, select, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
     .btn { background: #0f1c3f; color: #f5d77f; border: 1px solid #d4af37; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
     .btn:disabled { background: #999; color: #fff; }
+    .lang-btn { background: #f8f9fc; color: #0f1c3f; border: 1.5px solid #0f1c3f; padding: 14px; width: 100%; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer; text-align: left; }
+    .lang-btn:hover, .lang-btn.active { background: #0f1c3f; color: #f5d77f; border-color: #d4af37; }
     .note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 10px; font-size: 13px; margin-top: 8px; }
     .hidden { display: none; }
     .pdpa { display: flex; align-items: flex-start; gap: 8px; margin-top: 15px; font-size: 13px; }
     .pdpa input { width: auto; margin-top: 3px; }
     .error-box { color: #b00020; text-align: center; line-height: 1.6; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; }
+    .lang-switch { background: #eef2f8; border: 1px solid #cfd8e3; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; color: #0f1c3f; font-weight: bold; }
   </style>
 </head>
 <body>
 
-<div class="card" id="loading">
+<!-- ขั้นตอนที่ 0: เลือกภาษา -->
+<div class="card" id="langScreen">
+  <h2>เลือกภาษา / Select Language / ဘာသာစကားရွေးပါ<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small></h2>
+  <p style="text-align:center; font-size:14px; color:#555; margin-top:8px;">
+    กรุณาเลือกภาษาก่อนเข้าใช้งานระบบ<br>Please select your language to continue<br>စနစ်မစတင်မီ ဘာသာစကားကို ရွေးချယ်ပါ
+  </p>
+  <button class="lang-btn" onclick="selectLanguage('th')">🇹🇭 ภาษาไทย (Thai)</button>
+  <button class="lang-btn" onclick="selectLanguage('en')">🇬🇧 English</button>
+  <button class="lang-btn" onclick="selectLanguage('my')">🇲🇲 ภาษาพม่า (မြန်မာဘာသာ)</button>
+</div>
+
+<div class="card hidden" id="loading">
+  <div class="topbar">
+    <span>SUVANA GROUP HR</span>
+    <button class="lang-switch" onclick="backToLang()">เปลี่ยนภาษา</button>
+  </div>
   <p id="loadingText" style="text-align:center;">กำลังเชื่อมต่อระบบ HR SUVANA GROUP...</p>
 </div>
 
 <div class="card hidden error-box" id="errorBox"></div>
 
+<!-- ฟอร์มลงทะเบียนพนักงานใหม่ -->
 <div class="card hidden" id="regForm">
-  <h2>ลงทะเบียนพนักงานใหม่<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small></h2>
-  <label>สังกัดแบรนด์ / บริษัท *</label>
+  <div class="topbar">
+    <span id="badgeReg">SUVANA GROUP HR</span>
+    <button class="lang-switch" onclick="backToLang()">เปลี่ยนภาษา</button>
+  </div>
+  <h2 id="regTitle">ลงทะเบียนพนักงานใหม่<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small></h2>
+
+  <label id="lblBrand">สังกัดแบรนด์ / บริษัท *</label>
   <select id="brand">
     <option value="SUVANA">SUVANA</option>
     <option value="SUVANA MACCHA">SUVANA MACCHA</option>
     <option value="GULA CAFE">GULA CAFE BY BABA MANSION</option>
     <option value="BABA LEE">BABA LEE</option>
   </select>
-  <label>ตำแหน่งงาน *</label>
+
+  <label id="lblPosition">ตำแหน่งงาน *</label>
   <input type="text" id="position" placeholder="เช่น พนักงานบริการ, บาริสต้า, เชฟ">
-  <label>ประเภทการจ้างงาน *</label>
+
+  <label id="lblEmpType">ประเภทการจ้างงาน *</label>
   <select id="empType">
-    <option value="รายเดือน">พนักงานรายเดือน</option>
-    <option value="รายวัน">พนักงานรายวัน</option>
-    <option value="Part-time">Part-time</option>
+    <option value="รายเดือน" id="optMonthly">พนักงานรายเดือน</option>
+    <option value="รายวัน" id="optDaily">พนักงานรายวัน</option>
+    <option value="Part-time" id="optPartTime">Part-time</option>
   </select>
-  <label>วันที่เริ่มงาน *</label>
+
+  <label id="lblStartDate">วันที่เริ่มงาน *</label>
   <input type="date" id="startDate">
-  <label>เลขที่สัญญาจ้าง (ถ้ามี)</label>
+
+  <label id="lblContractNo">เลขที่สัญญาจ้าง (ถ้ามี)</label>
   <input type="text" id="contractNo" placeholder="ระบุเลขที่สัญญา (หากไม่มีให้เว้นว่างไว้)">
-  <div class="note">⚠️ หากยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ เพื่อดำเนินการ</div>
-  <label>สัญชาติ *</label>
+  <div class="note" id="noteContract">⚠️ หากยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ เพื่อดำเนินการ</div>
+
+  <label id="lblNationality">สัญชาติ *</label>
   <input type="text" id="nationality" value="ไทย">
-  <label>คำนำหน้าชื่อ *</label>
+
+  <label id="lblTitle">คำนำหน้าชื่อ *</label>
   <select id="title">
     <option value="นาย">นาย</option>
     <option value="นางสาว">นางสาว</option>
@@ -60,47 +91,68 @@
     <option value="Mr.">Mr.</option>
     <option value="Ms.">Ms.</option>
   </select>
-  <label>ชื่อ-นามสกุลจริง (ภาษาไทย) *</label>
-  <input type="text" id="fullNameTH" placeholder="เช่น สมชาย ใจดี">
-  <label>ชื่อ-นามสกุลจริง (ภาษาอังกฤษ) *</label>
+
+  <label id="lblFullNameEN">ชื่อ-นามสกุลจริง (ภาษาอังกฤษ) *</label>
   <input type="text" id="fullNameEN" placeholder="เช่น Somchai Jaidee">
-  <label>ชื่อเล่น *</label>
+
+  <label id="lblFullNameTH">ชื่อ-นามสกุลจริง (ภาษาไทย)</label>
+  <input type="text" id="fullNameTH" placeholder="เช่น สมชาย ใจดี (ไม่บังคับ)">
+
+  <label id="lblNickname">ชื่อเล่น *</label>
   <input type="text" id="nickname" placeholder="เช่น ชาย">
-  <label>วัน/เดือน/ปีเกิด *</label>
+
+  <label id="lblDob">วัน/เดือน/ปีเกิด *</label>
   <input type="date" id="dob">
-  <label>เลขประจำตัวบัตรประชาชน / Passport *</label>
+
+  <label id="lblIdPassport">เลขประจำตัวบัตรประชาชน / Passport *</label>
   <input type="text" id="idPassport" placeholder="กรอกเลข 13 หลัก หรือเลข Passport">
-  <label>วันหมดอายุ Passport / Work Permit (เฉพาะชาวต่างชาติ)</label>
+
+  <label id="lblDocExpiry">วันหมดอายุ Passport / Work Permit (เฉพาะชาวต่างชาติ)</label>
   <input type="date" id="docExpiry">
-  <label>เบอร์โทรศัพท์ติดต่อ *</label>
+
+  <label id="lblPhone">เบอร์โทรศัพท์ติดต่อ *</label>
   <input type="tel" id="phone" placeholder="08X-XXX-XXXX">
-  <label>ผู้ติดต่อฉุกเฉิน (ชื่อ - เบอร์โทร - ความสัมพันธ์) *</label>
+
+  <label id="lblEmergency">ผู้ติดต่อฉุกเฉิน (ชื่อ - เบอร์โทร - ความสัมพันธ์) *</label>
   <input type="text" id="emergencyContact" placeholder="เช่น นางสมศรี 081-234-5678 (มารดา)">
+
   <div class="pdpa">
     <input type="checkbox" id="pdpaCheck">
-    <span>ข้าพเจ้ายินยอมให้บริษัทในเครือ SUVANA GROUP จัดเก็บและใช้ข้อมูลส่วนบุคคลข้างต้นเพื่อการบริหารงานบุคคล สวัสดิการ และประกันสังคม</span>
+    <span id="lblPdpa">ข้าพเจ้ายินยอมให้บริษัทในเครือ SUVANA GROUP จัดเก็บและใช้ข้อมูลส่วนบุคคลข้างต้นเพื่อการบริหารงานบุคคล สวัสดิการ และประกันสังคม</span>
   </div>
+
   <button class="btn" id="btnReg" onclick="handleRegister()">บันทึกข้อมูลลงทะเบียน</button>
 </div>
 
+<!-- ฟอร์มส่งใบลา / แจ้งมาสาย -->
 <div class="card hidden" id="actionForm">
-  <h2>ส่งใบลา / แจ้งมาสาย</h2>
+  <div class="topbar">
+    <span id="badgeLeave">SUVANA GROUP HR</span>
+    <button class="lang-switch" onclick="backToLang()">เปลี่ยนภาษา</button>
+  </div>
+  <h2 id="leaveTitle">ส่งใบลา / แจ้งมาสาย</h2>
   <p id="empGreeting" style="text-align:center; font-weight:bold; color:#0f1c3f;"></p>
-  <label>ประเภทการแจ้ง *</label>
+
+  <label id="lblReqType">ประเภทการแจ้ง *</label>
   <select id="requestType">
-    <option value="ลาป่วย">ลาป่วย (Sick Leave)</option>
-    <option value="ลากิจ">ลากิจ (Personal Leave)</option>
-    <option value="ลาพักร้อน">ลาพักร้อน (Annual Leave)</option>
-    <option value="แจ้งมาสาย">แจ้งเข้างานสาย (Late Arrival)</option>
+    <option value="ลาป่วย" id="optSick">ลาป่วย (Sick Leave)</option>
+    <option value="ลากิจ" id="optPersonal">ลากิจ (Personal Leave)</option>
+    <option value="ลาพักร้อน" id="optAnnual">ลาพักร้อน (Annual Leave)</option>
+    <option value="แจ้งมาสาย" id="optLate">แจ้งเข้างานสาย (Late Arrival)</option>
   </select>
-  <label>ตั้งแต่วันที่ *</label>
+
+  <label id="lblLeaveStart">ตั้งแต่วันที่ *</label>
   <input type="date" id="leaveStart">
-  <label>ถึงวันที่ *</label>
+
+  <label id="lblLeaveEnd">ถึงวันที่ *</label>
   <input type="date" id="leaveEnd">
-  <label>จำนวนวัน (หรือระบุเวลาหากมาสาย) *</label>
+
+  <label id="lblTotalDays">จำนวนวัน (หรือระบุเวลาหากมาสาย) *</label>
   <input type="text" id="totalDays" placeholder="เช่น 1 วัน หรือ 30 นาที">
-  <label>เหตุผล / รายละเอียด *</label>
+
+  <label id="lblReason">เหตุผล / รายละเอียด *</label>
   <textarea id="reason" rows="3" placeholder="ระบุเหตุผลการลา หรือสาเหตุที่มาสาย"></textarea>
+
   <button class="btn" id="btnLeave" onclick="handleLeave()">ส่งข้อมูลให้ HR</button>
 </div>
 
@@ -108,6 +160,302 @@
   const LIFF_ID = '2013373701-yKSKokQN';
   const API_URL = 'https://script.google.com/macros/s/AKfycbzgJFHcxv8krIBfOmhw_kl9jus3howaL3KvPKLgpW-96AqW1OW8giQNE-MQLNbV3270ow/exec';
   let currentLineUserId = '';
+  let currentLang = 'th';
+  let profileLoaded = false;
+  let cachedStatus = null;
+
+  const I18N = {
+    th: {
+      switchLang: 'เปลี่ยนภาษา',
+      step1: '1/3 กำลังเริ่มต้น LIFF SDK...',
+      step2: '2/3 กำลังตรวจสอบการเข้าสู่ระบบ LINE...',
+      step3: '3/3 กำลังตรวจสอบข้อมูลพนักงาน...',
+      connFail: 'เชื่อมต่อไม่สำเร็จ: ',
+      retry: 'ลองใหม่อีกครั้ง',
+      regTitle: 'ลงทะเบียนพนักงานใหม่<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small>',
+      lblBrand: 'สังกัดแบรนด์ / บริษัท *',
+      lblPosition: 'ตำแหน่งงาน *',
+      phPosition: 'เช่น พนักงานบริการ, บาริสต้า, เชฟ',
+      lblEmpType: 'ประเภทการจ้างงาน *',
+      optMonthly: 'พนักงานรายเดือน',
+      optDaily: 'พนักงานรายวัน',
+      optPartTime: 'Part-time',
+      lblStartDate: 'วันที่เริ่มงาน *',
+      lblContractNo: 'เลขที่สัญญาจ้าง (ถ้ามี)',
+      phContractNo: 'ระบุเลขที่สัญญา (หากไม่มีให้เว้นว่างไว้)',
+      noteContract: '⚠️ หากยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ เพื่อดำเนินการ',
+      lblNationality: 'สัญชาติ *',
+      defaultNat: 'ไทย',
+      lblTitle: 'คำนำหน้าชื่อ *',
+      lblFullNameEN: 'ชื่อ-นามสกุลจริง (ภาษาอังกฤษ) *',
+      phFullNameEN: 'เช่น Somchai Jaidee',
+      lblFullNameTH: 'ชื่อ-นามสกุลจริง (ภาษาไทย)',
+      phFullNameTH: 'เช่น สมชาย ใจดี (ไม่บังคับ)',
+      lblNickname: 'ชื่อเล่น *',
+      phNickname: 'เช่น ชาย',
+      lblDob: 'วัน/เดือน/ปีเกิด *',
+      lblIdPassport: 'เลขประจำตัวบัตรประชาชน / Passport *',
+      phIdPassport: 'กรอกเลข 13 หลัก หรือเลข Passport',
+      lblDocExpiry: 'วันหมดอายุ Passport / Work Permit (เฉพาะชาวต่างชาติ)',
+      lblPhone: 'เบอร์โทรศัพท์ติดต่อ *',
+      phPhone: '08X-XXX-XXXX',
+      lblEmergency: 'ผู้ติดต่อฉุกเฉิน (ชื่อ - เบอร์โทร - ความสัมพันธ์) *',
+      phEmergency: 'เช่น นางสมศรี 081-234-5678 (มารดา)',
+      lblPdpa: 'ข้าพเจ้ายินยอมให้บริษัทในเครือ SUVANA GROUP จัดเก็บและใช้ข้อมูลส่วนบุคคลข้างต้นเพื่อการบริหารงานบุคคล สวัสดิการ และประกันสังคม',
+      btnReg: 'บันทึกข้อมูลลงทะเบียน',
+      btnRegSaving: 'กำลังบันทึกข้อมูล...',
+      pdpaAlert: 'กรุณากดติ๊กยินยอมเงื่อนไข PDPA ก่อนบันทึกข้อมูล',
+      reqAlert: 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน',
+      regSuccess: 'ลงทะเบียนสำเร็จ! รหัสพนักงาน: ',
+      regWait: ' (กรุณารอ HR ตรวจสอบข้อมูล)',
+      noContractNote: '\n⚠️ หมายเหตุ: คุณยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ',
+      regPending: 'ส่งข้อมูลแล้ว กรุณารอสักครู่หรือติดต่อ HR เพื่อตรวจสอบในระบบ',
+      regFail: 'บันทึกไม่สำเร็จ: ',
+      leaveTitle: 'ส่งใบลา / แจ้งมาสาย',
+      greetingPrefix: 'คุณ ',
+      lblReqType: 'ประเภทการแจ้ง *',
+      optSick: 'ลาป่วย (Sick Leave)',
+      optPersonal: 'ลากิจ (Personal Leave)',
+      optAnnual: 'ลาพักร้อน (Annual Leave)',
+      optLate: 'แจ้งเข้างานสาย (Late Arrival)',
+      lblLeaveStart: 'ตั้งแต่วันที่ *',
+      lblLeaveEnd: 'ถึงวันที่ *',
+      lblTotalDays: 'จำนวนวัน (หรือระบุเวลาหากมาสาย) *',
+      phTotalDays: 'เช่น 1 วัน หรือ 30 นาที',
+      lblReason: 'เหตุผล / รายละเอียด *',
+      phReason: 'ระบุเหตุผลการลา หรือสาเหตุที่มาสาย',
+      btnLeave: 'ส่งข้อมูลให้ HR',
+      btnLeaveSaving: 'กำลังส่งข้อมูล...',
+      leaveAlert: 'กรุณากรอกข้อมูลการลา/มาสาย ให้ครบถ้วน',
+      leaveSuccess: 'ส่งคำขอเรียบร้อยแล้ว กรุณารอ HR ตรวจสอบอนุมัติ',
+      leaveFail: 'ส่งข้อมูลไม่สำเร็จ: '
+    },
+    en: {
+      switchLang: 'Language',
+      step1: '1/3 Initializing LIFF SDK...',
+      step2: '2/3 Checking LINE login status...',
+      step3: '3/3 Checking employee profile...',
+      connFail: 'Connection failed: ',
+      retry: 'Try Again',
+      regTitle: 'New Employee Registration<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small>',
+      lblBrand: 'Brand / Company *',
+      lblPosition: 'Position *',
+      phPosition: 'e.g. Server, Barista, Chef',
+      lblEmpType: 'Employment Type *',
+      optMonthly: 'Monthly Staff',
+      optDaily: 'Daily Staff',
+      optPartTime: 'Part-time',
+      lblStartDate: 'Start Date *',
+      lblContractNo: 'Contract No. (if any)',
+      phContractNo: 'Enter contract number (leave blank if none)',
+      noteContract: '⚠️ If you do not have a contract number yet, please contact HR within 7 business days.',
+      lblNationality: 'Nationality *',
+      defaultNat: 'Thai',
+      lblTitle: 'Title *',
+      lblFullNameEN: 'Full Name (English) *',
+      phFullNameEN: 'e.g. Somchai Jaidee',
+      lblFullNameTH: 'Full Name (Thai)',
+      phFullNameTH: 'Optional',
+      lblNickname: 'Nickname *',
+      phNickname: 'e.g. Chai',
+      lblDob: 'Date of Birth *',
+      lblIdPassport: 'National ID / Passport No. *',
+      phIdPassport: 'Enter 13-digit ID or Passport No.',
+      lblDocExpiry: 'Passport / Work Permit Expiry (Foreigners only)',
+      lblPhone: 'Phone Number *',
+      phPhone: '08X-XXX-XXXX',
+      lblEmergency: 'Emergency Contact (Name - Phone - Relationship) *',
+      phEmergency: 'e.g. Somsri 081-234-5678 (Mother)',
+      lblPdpa: 'I consent to SUVANA GROUP collecting and processing my personal data for HR administration, benefits, and social security.',
+      btnReg: 'Submit Registration',
+      btnRegSaving: 'Submitting...',
+      pdpaAlert: 'Please accept the PDPA consent checkbox before submitting.',
+      reqAlert: 'Please fill in all required (*) fields.',
+      regSuccess: 'Registration successful! Employee ID: ',
+      regWait: ' (Please wait for HR verification)',
+      noContractNote: '\n⚠️ Note: No contract number provided. Please contact HR within 7 business days.',
+      regPending: 'Submitted. Please wait a moment or contact HR to verify.',
+      regFail: 'Registration failed: ',
+      leaveTitle: 'Leave / Late Request',
+      greetingPrefix: '',
+      lblReqType: 'Request Type *',
+      optSick: 'Sick Leave',
+      optPersonal: 'Personal Leave',
+      optAnnual: 'Annual Leave',
+      optLate: 'Late Arrival',
+      lblLeaveStart: 'From Date *',
+      lblLeaveEnd: 'To Date *',
+      lblTotalDays: 'Total Days (or duration if late) *',
+      phTotalDays: 'e.g. 1 day or 30 mins',
+      lblReason: 'Reason / Details *',
+      phReason: 'Enter reason for leave or late arrival',
+      btnLeave: 'Submit to HR',
+      btnLeaveSaving: 'Submitting...',
+      leaveAlert: 'Please fill in all required leave/late fields.',
+      leaveSuccess: 'Request submitted. Please wait for HR approval.',
+      leaveFail: 'Submission failed: '
+    },
+    my: {
+      switchLang: 'ဘာသာပြောင်းရန်',
+      step1: '၁/၃ LIFF SDK စတင်နေသည်...',
+      step2: '၂/၃ LINE အကောင့်ဝင်ရောက်မှု စစ်ဆေးနေသည်...',
+      step3: '၃/၃ ဝန်ထမ်းအချက်အလက် စစ်ဆေးနေသည်...',
+      connFail: 'ချိတ်ဆက်မှု မအောင်မြင်ပါ: ',
+      retry: 'ထပ်မံကြိုးစားပါ',
+      regTitle: 'ဝန်ထမ်းအသစ် မှတ်ပုံတင်ခြင်း<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small>',
+      lblBrand: 'ကုမ္ပဏီ / ဆိုင်ခွဲ *',
+      lblPosition: 'ရာထူး *',
+      phPosition: 'ဥပမာ - ဝန်ဆောင်မှု၊ ဘာရစ်စတာ၊ စားဖိုမှူး',
+      lblEmpType: 'အလုပ်ခန့်အမျိုးအစား *',
+      optMonthly: 'လစာဝန်ထမ်း',
+      optDaily: 'နေ့စားဝန်ထမ်း',
+      optPartTime: 'အချိန်ပိုင်း',
+      lblStartDate: 'စတင်ဝင်ရောက်သည့်နေ့ *',
+      lblContractNo: 'စာချုပ်အမှတ် (ရှိလျှင်)',
+      phContractNo: 'စာချုပ်အမှတ် ထည့်ပါ (မရှိပါက လွတ်ထားပါ)',
+      noteContract: '⚠️ စာချုပ်အမှတ် မရှိသေးပါက ရုံးဖွင့်ရက် ၇ ရက်အတွင်း HR သို့ ဆက်သွယ်ပါ။',
+      lblNationality: 'နိုင်ငံသား *',
+      defaultNat: 'မြန်မာ',
+      lblTitle: 'အမည်ရှေ့ဆက် *',
+      lblFullNameEN: 'အမည်အပြည့်အစုံ (အင်္ဂလိပ်) *',
+      phFullNameEN: 'ဥပမာ - Mg Mg',
+      lblFullNameTH: 'အမည်အပြည့်အစုံ (ထိုင်း)',
+      phFullNameTH: 'မဖြစ်မနေ မလိုအပ်ပါ',
+      lblNickname: 'အမည်ရင်း/ခေါ်ဝေါ်အမည် *',
+      phNickname: 'ဥပမာ - မောင်မောင်',
+      lblDob: 'မွေးသက္ကရာဇ် *',
+      lblIdPassport: 'မှတ်ပုံတင် / Passport အမှတ် *',
+      phIdPassport: 'ID သို့မဟုတ် Passport အမှတ် ထည့်ပါ',
+      lblDocExpiry: 'Passport / Work Permit သက်တမ်းကုန်ဆုံးရက် (နိုင်ငံခြားသား)',
+      lblPhone: 'ဖုန်းနံပါတ် *',
+      phPhone: '08X-XXX-XXXX',
+      lblEmergency: 'အရေးပေါ်ဆက်သွယ်ရန် (အမည် - ဖုန်း - ဆက်ဆံရေး) *',
+      phEmergency: 'ဥပမာ - ဒေါ်လှ 081-234-5678 (မိခင်)',
+      lblPdpa: 'HR စီမံခန့်ခွဲမှု၊ ခံစားခွင့်နှင့် လူမှုဖူလုံရေးအတွက် SUVANA GROUP မှ ကျွန်ုပ်၏ ကိုယ်ရေးအချက်အလက်များကို သိမ်းဆည်းအသုံးပြုရန် သဘောတူပါသည်။',
+      btnReg: 'မှတ်ပုံတင် အချက်အလက် သိမ်းမည်',
+      btnRegSaving: 'သိမ်းဆည်းနေသည်...',
+      pdpaAlert: 'မသိမ်းဆည်းမီ PDPA သဘောတူညီချက်ကို အမှန်ခြစ်ပါ။',
+      reqAlert: '* ပြထားသော အချက်အလက်များအားလုံးကို ဖြည့်စွက်ပါ။',
+      regSuccess: 'မှတ်ပုံတင်ခြင်း အောင်မြင်ပါသည်။ ဝန်ထမ်းအမှတ်: ',
+      regWait: ' (HR စစ်ဆေးမှုကို စောင့်ဆိုင်းပါ)',
+      noContractNote: '\n⚠️ မှတ်ချက်: စာချုပ်အမှတ် မရှိသေးပါ။ ၇ ရက်အတွင်း HR ကို ဆက်သွယ်ပါ။',
+      regPending: 'ပေးပို့ပြီးပါပြီ။ ခေတ္တစောင့်ပါ သို့မဟုတ် HR ကို ဆက်သွယ်ပါ။',
+      regFail: 'သိမ်းဆည်းမှု မအောင်မြင်ပါ: ',
+      leaveTitle: 'ခွင့်တိုင်ခြင်း / နောက်ကျကြောင်း အကြောင်းကြားခြင်း',
+      greetingPrefix: '',
+      lblReqType: 'အကြောင်းကြားမှု အမျိုးအစား *',
+      optSick: 'နေမကောင်းခွင့် (Sick Leave)',
+      optPersonal: 'ကိုယ်ရေးကိုယ်တာခွင့် (Personal Leave)',
+      optAnnual: 'နှစ်ပတ်လည်ခွင့် (Annual Leave)',
+      optLate: 'နောက်ကျကြောင်း အကြောင်းကြားခြင်း (Late Arrival)',
+      lblLeaveStart: 'စတင်သည့်နေ့ *',
+      lblLeaveEnd: 'ပြီးဆုံးသည့်နေ့ *',
+      lblTotalDays: 'ရက်ပေါင်း (သို့မဟုတ် နောက်ကျသည့်အချိန်) *',
+      phTotalDays: 'ဥပမာ - ၁ ရက် သို့မဟုတ် ၃၀ မိနစ်',
+      lblReason: 'အကြောင်းပြချက် / အသေးစိတ် *',
+      phReason: 'ခွင့်ယူရသည့် သို့မဟုတ် နောက်ကျရသည့် အကြောင်းပြချက်',
+      btnLeave: 'HR သို့ ပေးပို့မည်',
+      btnLeaveSaving: 'ပေးပို့နေသည်...',
+      leaveAlert: 'ခွင့်တိုင်/နောက်ကျ အချက်အလက်များကို ပြည့်စုံစွာ ဖြည့်ပါ။',
+      leaveSuccess: 'တင်ပြပြီးပါပြီ။ HR ခွင့်ပြုချက်ကို စောင့်ဆိုင်းပါ။',
+      leaveFail: 'ပေးပို့မှု မအောင်မြင်ပါ: '
+    }
+  };
+
+  function applyTranslations(lang) {
+    const t = I18N[lang] || I18N.th;
+    document.querySelectorAll('.lang-switch').forEach(el => el.innerText = t.switchLang);
+
+    document.getElementById('regTitle').innerHTML = t.regTitle;
+    document.getElementById('lblBrand').innerText = t.lblBrand;
+    document.getElementById('lblPosition').innerText = t.lblPosition;
+    document.getElementById('position').placeholder = t.phPosition;
+    document.getElementById('lblEmpType').innerText = t.lblEmpType;
+    document.getElementById('optMonthly').innerText = t.optMonthly;
+    document.getElementById('optDaily').innerText = t.optDaily;
+    document.getElementById('optPartTime').innerText = t.optPartTime;
+    document.getElementById('lblStartDate').innerText = t.lblStartDate;
+    document.getElementById('lblContractNo').innerText = t.lblContractNo;
+    document.getElementById('contractNo').placeholder = t.phContractNo;
+    document.getElementById('noteContract').innerText = t.noteContract;
+    document.getElementById('lblNationality').innerText = t.lblNationality;
+    if (!document.getElementById('nationality').dataset.touched) {
+      document.getElementById('nationality').value = t.defaultNat;
+    }
+    document.getElementById('lblTitle').innerText = t.lblTitle;
+    document.getElementById('lblFullNameEN').innerText = t.lblFullNameEN;
+    document.getElementById('fullNameEN').placeholder = t.phFullNameEN;
+    document.getElementById('lblFullNameTH').innerText = t.lblFullNameTH;
+    document.getElementById('fullNameTH').placeholder = t.phFullNameTH;
+    document.getElementById('lblNickname').innerText = t.lblNickname;
+    document.getElementById('nickname').placeholder = t.phNickname;
+    document.getElementById('lblDob').innerText = t.lblDob;
+    document.getElementById('lblIdPassport').innerText = t.lblIdPassport;
+    document.getElementById('idPassport').placeholder = t.phIdPassport;
+    document.getElementById('lblDocExpiry').innerText = t.lblDocExpiry;
+    document.getElementById('lblPhone').innerText = t.lblPhone;
+    document.getElementById('phone').placeholder = t.phPhone;
+    document.getElementById('lblEmergency').innerText = t.lblEmergency;
+    document.getElementById('emergencyContact').placeholder = t.phEmergency;
+    document.getElementById('lblPdpa').innerText = t.lblPdpa;
+    document.getElementById('btnReg').innerText = t.btnReg;
+
+    document.getElementById('leaveTitle').innerText = t.leaveTitle;
+    document.getElementById('lblReqType').innerText = t.lblReqType;
+    document.getElementById('optSick').innerText = t.optSick;
+    document.getElementById('optPersonal').innerText = t.optPersonal;
+    document.getElementById('optAnnual').innerText = t.optAnnual;
+    document.getElementById('optLate').innerText = t.optLate;
+    document.getElementById('lblLeaveStart').innerText = t.lblLeaveStart;
+    document.getElementById('lblLeaveEnd').innerText = t.lblLeaveEnd;
+    document.getElementById('lblTotalDays').innerText = t.lblTotalDays;
+    document.getElementById('totalDays').placeholder = t.phTotalDays;
+    document.getElementById('lblReason').innerText = t.lblReason;
+    document.getElementById('reason').placeholder = t.phReason;
+    document.getElementById('btnLeave').innerText = t.btnLeave;
+
+    if (cachedStatus && cachedStatus.registered) {
+      const displayName = cachedStatus.emp.nameEN || cachedStatus.emp.nameTH || '';
+      document.getElementById('empGreeting').innerText = t.greetingPrefix + displayName + ' (' + cachedStatus.emp.brand + ')';
+    }
+  }
+
+  document.getElementById('nationality').addEventListener('input', function () {
+    this.dataset.touched = '1';
+  });
+
+  function backToLang() {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('errorBox').classList.add('hidden');
+    document.getElementById('regForm').classList.add('hidden');
+    document.getElementById('actionForm').classList.add('hidden');
+    document.getElementById('langScreen').classList.remove('hidden');
+  }
+
+  async function selectLanguage(lang) {
+    currentLang = lang;
+    applyTranslations(lang);
+    document.getElementById('langScreen').classList.add('hidden');
+
+    if (profileLoaded && cachedStatus !== null) {
+      showTargetForm(cachedStatus);
+      return;
+    }
+    await startLiffFlow();
+  }
+
+  function showTargetForm(data) {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('errorBox').classList.add('hidden');
+    const t = I18N[currentLang] || I18N.th;
+    if (data && data.registered) {
+      const displayName = data.emp.nameEN || data.emp.nameTH || '';
+      document.getElementById('empGreeting').innerText = t.greetingPrefix + displayName + ' (' + data.emp.brand + ')';
+      document.getElementById('actionForm').classList.remove('hidden');
+    } else {
+      document.getElementById('regForm').classList.remove('hidden');
+    }
+  }
 
   function jsonpCheckStatus(userId) {
     return new Promise((resolve, reject) => {
@@ -115,7 +463,7 @@
       const script = document.createElement('script');
       const timer = setTimeout(() => {
         cleanup();
-        reject(new Error('หมดเวลาเชื่อมต่อฐานข้อมูลพนักงาน'));
+        reject(new Error('Timeout'));
       }, 15000);
 
       function cleanup() {
@@ -131,7 +479,7 @@
 
       script.onerror = () => {
         cleanup();
-        reject(new Error('ไม่สามารถโหลดข้อมูลจาก Apps Script ได้'));
+        reject(new Error('Script load error'));
       };
 
       script.src = API_URL + '?action=checkStatus&lineUserId=' + encodeURIComponent(userId) + '&callback=' + cbName;
@@ -139,45 +487,40 @@
     });
   }
 
-  window.onload = async function () {
+  async function startLiffFlow() {
+    const t = I18N[currentLang] || I18N.th;
     const loadingEl = document.getElementById('loading');
     const loadingText = document.getElementById('loadingText');
     const errorBox = document.getElementById('errorBox');
 
-    const setStatus = (txt) => { if (loadingText) loadingText.innerText = txt; };
-    const showError = (msg) => {
-      if (loadingEl) loadingEl.classList.add('hidden');
-      errorBox.innerHTML = msg + '<br><button class="btn" onclick="location.reload()">ลองใหม่อีกครั้ง</button>';
-      errorBox.classList.remove('hidden');
-    };
+    loadingEl.classList.remove('hidden');
+    loadingText.innerText = t.step1;
 
     try {
-      setStatus('1/3 กำลังเริ่มต้น LIFF SDK...');
       await liff.init({ liffId: LIFF_ID });
 
-      setStatus('2/3 กำลังตรวจสอบการเข้าสู่ระบบ LINE...');
+      loadingText.innerText = t.step2;
       if (!liff.isLoggedIn()) {
         liff.login();
         return;
       }
 
-      setStatus('3/3 กำลังตรวจสอบข้อมูลพนักงาน...');
+      loadingText.innerText = t.step3;
       const profile = await liff.getProfile();
       currentLineUserId = profile.userId;
 
       const data = await jsonpCheckStatus(currentLineUserId);
-
-      loadingEl.classList.add('hidden');
-      if (data && data.registered) {
-        document.getElementById('actionForm').classList.remove('hidden');
-        document.getElementById('empGreeting').innerText = 'คุณ ' + data.emp.nameTH + ' (' + data.emp.brand + ')';
-      } else {
-        document.getElementById('regForm').classList.remove('hidden');
-      }
+      cachedStatus = data;
+      profileLoaded = true;
+      showTargetForm(data);
     } catch (err) {
-      showError('เชื่อมต่อไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+      loadingEl.classList.add('hidden');
+      errorBox.innerHTML = t.connFail + (err && err.message ? err.message : err) +
+        '<br><button class="btn" onclick="startLiffFlow()">' + t.retry + '</button>' +
+        '<button class="btn" onclick="backToLang()">' + t.switchLang + '</button>';
+      errorBox.classList.remove('hidden');
     }
-  };
+  }
 
   async function postApi(payload) {
     await fetch(API_URL, {
@@ -190,86 +533,92 @@
   }
 
   async function handleRegister() {
+    const t = I18N[currentLang] || I18N.th;
     if (!document.getElementById('pdpaCheck').checked) {
-      alert('กรุณากดติ๊กยินยอมเงื่อนไข PDPA ก่อนบันทึกข้อมูล');
+      alert(t.pdpaAlert);
       return;
     }
+    const fullNameEN = document.getElementById('fullNameEN').value.trim();
+    const fullNameTH = document.getElementById('fullNameTH').value.trim();
+
     const data = {
       lineUserId: currentLineUserId,
       brand: document.getElementById('brand').value,
-      position: document.getElementById('position').value,
+      position: document.getElementById('position').value.trim(),
       empType: document.getElementById('empType').value,
       startDate: document.getElementById('startDate').value,
-      contractNo: document.getElementById('contractNo').value,
-      nationality: document.getElementById('nationality').value,
+      contractNo: document.getElementById('contractNo').value.trim(),
+      nationality: document.getElementById('nationality').value.trim(),
       title: document.getElementById('title').value,
-      fullNameTH: document.getElementById('fullNameTH').value,
-      fullNameEN: document.getElementById('fullNameEN').value,
-      nickname: document.getElementById('nickname').value,
+      fullNameEN: fullNameEN,
+      fullNameTH: fullNameTH || fullNameEN,
+      nickname: document.getElementById('nickname').value.trim(),
       dob: document.getElementById('dob').value,
-      idPassport: document.getElementById('idPassport').value,
+      idPassport: document.getElementById('idPassport').value.trim(),
       docExpiry: document.getElementById('docExpiry').value,
-      phone: document.getElementById('phone').value,
-      emergencyContact: document.getElementById('emergencyContact').value
+      phone: document.getElementById('phone').value.trim(),
+      emergencyContact: document.getElementById('emergencyContact').value.trim(),
+      language: currentLang
     };
-    if (!data.position || !data.startDate || !data.fullNameTH || !data.idPassport || !data.phone) {
-      alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน');
+
+    if (!data.position || !data.startDate || !data.fullNameEN || !data.idPassport || !data.phone) {
+      alert(t.reqAlert);
       return;
     }
 
     const btn = document.getElementById('btnReg');
     btn.disabled = true;
-    btn.innerText = 'กำลังบันทึกข้อมูล...';
+    btn.innerText = t.btnRegSaving;
 
     try {
       await postApi({ action: 'register', data });
       await new Promise(r => setTimeout(r, 1500));
       const check = await jsonpCheckStatus(currentLineUserId);
       if (check && check.registered) {
-        let msg = 'ลงทะเบียนสำเร็จ! รหัสพนักงาน: ' + check.emp.empId + ' (กรุณารอ HR ตรวจสอบข้อมูล)';
-        if (!data.contractNo) {
-          msg += '\n⚠️ หมายเหตุ: คุณยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ';
-        }
+        let msg = t.regSuccess + check.emp.empId + t.regWait;
+        if (!data.contractNo) msg += t.noContractNote;
         alert(msg);
         liff.closeWindow();
       } else {
-        alert('ส่งข้อมูลแล้ว กรุณารอสักครู่หรือติดต่อ HR เพื่อตรวจสอบในระบบ');
+        alert(t.regPending);
         btn.disabled = false;
-        btn.innerText = 'บันทึกข้อมูลลงทะเบียน';
+        btn.innerText = t.btnReg;
       }
     } catch (err) {
-      alert('บันทึกไม่สำเร็จ: ' + err.message);
+      alert(t.regFail + err.message);
       btn.disabled = false;
-      btn.innerText = 'บันทึกข้อมูลลงทะเบียน';
+      btn.innerText = t.btnReg;
     }
   }
 
   async function handleLeave() {
+    const t = I18N[currentLang] || I18N.th;
     const data = {
       lineUserId: currentLineUserId,
       requestType: document.getElementById('requestType').value,
       startDate: document.getElementById('leaveStart').value,
       endDate: document.getElementById('leaveEnd').value,
-      totalDays: document.getElementById('totalDays').value,
-      reason: document.getElementById('reason').value
+      totalDays: document.getElementById('totalDays').value.trim(),
+      reason: document.getElementById('reason').value.trim(),
+      language: currentLang
     };
     if (!data.startDate || !data.totalDays || !data.reason) {
-      alert('กรุณากรอกข้อมูลการลา/มาสาย ให้ครบถ้วน');
+      alert(t.leaveAlert);
       return;
     }
 
     const btn = document.getElementById('btnLeave');
     btn.disabled = true;
-    btn.innerText = 'กำลังส่งข้อมูล...';
+    btn.innerText = t.btnLeaveSaving;
 
     try {
       await postApi({ action: 'leaveOrLate', data });
-      alert('ส่งคำขอเรียบร้อยแล้ว กรุณารอ HR ตรวจสอบอนุมัติ');
+      alert(t.leaveSuccess);
       liff.closeWindow();
     } catch (err) {
-      alert('ส่งข้อมูลไม่สำเร็จ: ' + err.message);
+      alert(t.leaveFail + err.message);
       btn.disabled = false;
-      btn.innerText = 'ส่งข้อมูลให้ HR';
+      btn.innerText = t.btnLeave;
     }
   }
 </script>
