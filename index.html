@@ -26,11 +26,7 @@
       background: var(--bg);
       color: var(--text);
     }
-    .app {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .app { max-width: 560px; margin: 0 auto; padding: 16px; }
     .header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -42,97 +38,44 @@
       gap: 12px;
     }
     .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      object-fit: cover;
-      background: #cbd5e1;
-      flex-shrink: 0;
+      width: 46px; height: 46px; border-radius: 999px;
+      object-fit: cover; background: #cbd5e1; flex-shrink: 0;
     }
     .brand { font-size: 12px; color: var(--primary); font-weight: 700; letter-spacing: .04em; }
     .user-name { font-size: 16px; font-weight: 700; margin-top: 2px; }
     .user-meta { font-size: 12px; color: var(--muted); }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 12px;
     }
     .hidden { display: none !important; }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff; color: var(--text);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn {
-      width: 100%;
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
+      width: 100%; border: 0; border-radius: 10px; padding: 12px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff;
     }
     .btn:hover { background: var(--primary-dark); }
     .btn:disabled { opacity: .6; cursor: not-allowed; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #f8fafc;
-    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8fafc; }
     .stat-label { font-size: 12px; color: var(--muted); }
     .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--primary); }
-    .alert {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
     .alert.err { background: var(--danger-bg); color: var(--danger-text); }
     .alert.ok { background: var(--ok-bg); color: var(--ok-text); }
-    .history-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-      font-size: 13px;
-    }
+    .history-item { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
     .history-item:last-child { border-bottom: 0; }
   </style>
 </head>
@@ -212,22 +155,10 @@
     <section id="panel-summary" class="card hidden">
       <h3 style="margin-top:0">สรุปวันลาของฉัน / My Leave Summary</h3>
       <div class="stats">
-        <div class="stat">
-          <div class="stat-label">ลาป่วยคงเหลือ</div>
-          <div class="stat-val" id="quotaSick">-</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">ลากิจคงเหลือ</div>
-          <div class="stat-val" id="quotaPersonal">-</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">พักร้อนคงเหลือ</div>
-          <div class="stat-val" id="quotaAnnual">-</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">มาสายสะสม (ครั้ง)</div>
-          <div class="stat-val" id="lateCount">-</div>
-        </div>
+        <div class="stat"><div class="stat-label">ลาป่วยคงเหลือ</div><div class="stat-val" id="quotaSick">-</div></div>
+        <div class="stat"><div class="stat-label">ลากิจคงเหลือ</div><div class="stat-val" id="quotaPersonal">-</div></div>
+        <div class="stat"><div class="stat-label">พักร้อนคงเหลือ</div><div class="stat-val" id="quotaAnnual">-</div></div>
+        <div class="stat"><div class="stat-label">มาสายสะสม (ครั้ง)</div><div class="stat-val" id="lateCount">-</div></div>
       </div>
       <div id="leaveHistory">กำลังโหลดประวัติการลา...</div>
     </section>
@@ -240,12 +171,7 @@
     const ALLOWED_TABS = ['leave', 'profile', 'summary'];
     const TAB_STORAGE_KEY = 'suvana_liff_requested_tab';
 
-    const state = {
-      lineUserId: '',
-      profile: null,
-      isRegistered: false,
-      activeTab: 'leave'
-    };
+    const state = { lineUserId: '', profile: null, isRegistered: false, activeTab: 'leave' };
 
     function extractTabFromString(str) {
       if (!str) return '';
@@ -253,15 +179,11 @@
       for (let i = 0; i < 3; i++) {
         try {
           const match = current.match(/[?&]tab=([a-zA-Z0-9_-]+)/i);
-          if (match && ALLOWED_TABS.includes(match[1].toLowerCase())) {
-            return match[1].toLowerCase();
-          }
+          if (match && ALLOWED_TABS.includes(match[1].toLowerCase())) return match[1].toLowerCase();
           const decoded = decodeURIComponent(current);
           if (decoded === current) break;
           current = decoded;
-        } catch (_) {
-          break;
-        }
+        } catch (_) { break; }
       }
       return '';
     }
@@ -303,38 +225,25 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === target);
       });
-
       ['leave', 'profile', 'summary'].forEach((name) => {
         document.getElementById('panel-' + name).classList.toggle('hidden', name !== target);
       });
-
-      if (target === 'summary' && state.lineUserId) {
-        loadLeaveSummary();
-      }
+      if (target === 'summary' && state.lineUserId) loadLeaveSummary();
     }
 
     async function callServer(fnName, payload) {
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
-            [fnName](payload);
-        });
-      }
-
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: fnName, payload })
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawText = await res.text();
+      if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + rawText);
       let data;
       try {
         data = JSON.parse(rawText);
       } catch (_) {
-        throw new Error(rawText || 'Invalid JSON response');
+        throw new Error('ไม่ใช่ JSON จาก GAS: ' + rawText.slice(0, 120));
       }
       if (data && data.error) throw new Error(data.error);
       return data;
@@ -345,12 +254,10 @@
         const res = await callServer('getEmployeeProfile', { lineUserId: state.lineUserId });
         state.isRegistered = Boolean(res && res.registered);
         const emp = (res && res.employee) || {};
-
         document.getElementById('empCode').value = emp.empCode || '';
         document.getElementById('fullName').value = emp.fullName || (state.profile && state.profile.displayName) || '';
         document.getElementById('department').value = emp.department || '';
         document.getElementById('phone').value = emp.phone || '';
-
         document.getElementById('regBadge').textContent = state.isRegistered
           ? `ลงทะเบียนแล้ว • ${emp.department || ''} (${emp.empCode || ''})`
           : 'ยังไม่ได้ลงทะเบียนพนักงาน';
@@ -441,25 +348,19 @@
     async function initApp() {
       const requestedTab = getRequestedTab();
       switchTab(requestedTab || 'leave');
-
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) {
           const currentTab = requestedTab || 'leave';
-          liff.login({
-            redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}`
-          });
+          liff.login({ redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}` });
           return;
         }
         const profile = await liff.getProfile();
         state.profile = profile;
         state.lineUserId = profile.userId;
-
         document.getElementById('displayName').textContent = profile.displayName || 'พนักงาน';
         if (profile.pictureUrl) document.getElementById('avatar').src = profile.pictureUrl;
-
         await loadEmployeeState();
-
         const finalTab = requestedTab || getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
         switchTab(finalTab);
       } catch (err) {
