@@ -360,4 +360,108 @@
       try {
         const res = await callServer('getLeaveSummary', { lineUserId: state.lineUserId });
         const q = (res && res.quota) || {};
-        document
+        document.getElementById('quotaSick').textContent = q.sick ?? '-';
+        document.getElementById('quotaPersonal').textContent = q.personal ?? '-';
+        document.getElementById('quotaAnnual').textContent = q.annual ?? '-';
+        document.getElementById('lateCount').textContent = q.lateCount ?? 0;
+
+        const items = (res && res.history) || [];
+        if (!items.length) {
+          historyEl.textContent = 'ยังไม่มีประวัติการลา';
+          return;
+        }
+        historyEl.innerHTML = items.map((row) => `
+          <div class="history-item">
+            <strong>${row.type || '-'}</strong> • ${row.startDate || ''} ถึง ${row.endDate || ''}
+            <div style="color:var(--muted)">สถานะ: ${row.status || '-'} ${row.reason ? '— ' + row.reason : ''}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        historyEl.textContent = 'โหลดสรุปวันลาไม่สำเร็จ';
+        showAlert('โหลดสรุปวันลาไม่สำเร็จ: ' + err.message, 'err');
+      }
+    }
+
+    async function handleProfileSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btnProfileSave');
+      btn.disabled = true;
+      try {
+        await callServer('updateEmployeeProfile', {
+          lineUserId: state.lineUserId,
+          empCode: document.getElementById('empCode').value.trim(),
+          fullName: document.getElementById('fullName').value.trim(),
+          department: document.getElementById('department').value.trim(),
+          phone: document.getElementById('phone').value.trim()
+        });
+        state.isRegistered = true;
+        showAlert('บันทึกข้อมูลพนักงานเรียบร้อยแล้ว', 'ok');
+        await loadEmployeeState();
+      } catch (err) {
+        showAlert('บันทึกไม่สำเร็จ: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLeaveSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+      if (!state.isRegistered) {
+        switchTab('profile');
+        showAlert('กรุณาลงทะเบียนข้อมูลพนักงานก่อนส่งใบลา', 'err');
+        return;
+      }
+      const btn = document.getElementById('btnLeaveSubmit');
+      btn.disabled = true;
+      try {
+        await callServer('submitLeaveRequest', {
+          lineUserId: state.lineUserId,
+          leaveType: document.getElementById('leaveType').value,
+          startDate: document.getElementById('startDate').value,
+          endDate: document.getElementById('endDate').value,
+          reason: document.getElementById('leaveReason').value.trim()
+        });
+        document.getElementById('leaveForm').reset();
+        showAlert('ส่งคำขอลาเรียบร้อยแล้ว', 'ok');
+      } catch (err) {
+        showAlert('ส่งใบลาไม่สำเร็จ: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function initApp() {
+      const requestedTab = getRequestedTab();
+      switchTab(requestedTab || 'leave');
+
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          const currentTab = requestedTab || 'leave';
+          liff.login({
+            redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}`
+          });
+          return;
+        }
+        const profile = await liff.getProfile();
+        state.profile = profile;
+        state.lineUserId = profile.userId;
+
+        document.getElementById('displayName').textContent = profile.displayName || 'พนักงาน';
+        if (profile.pictureUrl) document.getElementById('avatar').src = profile.pictureUrl;
+
+        await loadEmployeeState();
+
+        const finalTab = requestedTab || getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
+        switchTab(finalTab);
+      } catch (err) {
+        showAlert('เริ่มต้น LIFF ไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)), 'err');
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
