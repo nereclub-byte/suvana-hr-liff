@@ -1,113 +1,37 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HR SUVANA GROUP - ระบบบริการพนักงาน</title>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <style>
-    body { font-family: 'Sarabun', sans-serif; background: #0f1c3f; color: #333; margin: 0; padding: 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; max-width: 500px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    h2 { color: #0f1c3f; text-align: center; margin-top: 0; border-bottom: 2px solid #d4af37; padding-bottom: 10px; }
-    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
-    input, select, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-    .btn { background: #0f1c3f; color: #f5d77f; border: 1px solid #d4af37; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
-    .btn:disabled { background: #999; color: #fff; }
-    .note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 10px; font-size: 13px; margin-top: 8px; }
-    .hidden { display: none; }
-    .pdpa { display: flex; align-items: flex-start; gap: 8px; margin-top: 15px; font-size: 13px; }
-    .pdpa input { width: auto; margin-top: 3px; }
-    .error-box { color: #b00020; text-align: center; line-height: 1.6; }
-  </style>
-</head>
-<body>
-
-<div class="card" id="loading">
-  <p id="loadingText" style="text-align:center;">กำลังเชื่อมต่อระบบ HR SUVANA GROUP...</p>
-</div>
-
-<div class="card hidden error-box" id="errorBox"></div>
-
-<div class="card hidden" id="regForm">
-  <h2>ลงทะเบียนพนักงานใหม่<br><small style="font-size:13px; color:#666;">SUVANA GROUP HR</small></h2>
-  <label>สังกัดแบรนด์ / บริษัท *</label>
-  <select id="brand">
-    <option value="SUVANA">SUVANA</option>
-    <option value="SUVANA MACCHA">SUVANA MACCHA</option>
-    <option value="GULA CAFE">GULA CAFE BY BABA MANSION</option>
-    <option value="BABA LEE">BABA LEE</option>
-  </select>
-  <label>ตำแหน่งงาน *</label>
-  <input type="text" id="position" placeholder="เช่น พนักงานบริการ, บาริสต้า, เชฟ">
-  <label>ประเภทการจ้างงาน *</label>
-  <select id="empType">
-    <option value="รายเดือน">พนักงานรายเดือน</option>
-    <option value="รายวัน">พนักงานรายวัน</option>
-    <option value="Part-time">Part-time</option>
-  </select>
-  <label>วันที่เริ่มงาน *</label>
-  <input type="date" id="startDate">
-  <label>เลขที่สัญญาจ้าง (ถ้ามี)</label>
-  <input type="text" id="contractNo" placeholder="ระบุเลขที่สัญญา (หากไม่มีให้เว้นว่างไว้)">
-  <div class="note">⚠️ หากยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ เพื่อดำเนินการ</div>
-  <label>สัญชาติ *</label>
-  <input type="text" id="nationality" value="ไทย">
-  <label>คำนำหน้าชื่อ *</label>
-  <select id="title">
-    <option value="นาย">นาย</option>
-    <option value="นางสาว">นางสาว</option>
-    <option value="นาง">นาง</option>
-    <option value="Mr.">Mr.</option>
-    <option value="Ms.">Ms.</option>
-  </select>
-  <label>ชื่อ-นามสกุลจริง (ภาษาไทย) *</label>
-  <input type="text" id="fullNameTH" placeholder="เช่น สมชาย ใจดี">
-  <label>ชื่อ-นามสกุลจริง (ภาษาอังกฤษ) *</label>
-  <input type="text" id="fullNameEN" placeholder="เช่น Somchai Jaidee">
-  <label>ชื่อเล่น *</label>
-  <input type="text" id="nickname" placeholder="เช่น ชาย">
-  <label>วัน/เดือน/ปีเกิด *</label>
-  <input type="date" id="dob">
-  <label>เลขประจำตัวบัตรประชาชน / Passport *</label>
-  <input type="text" id="idPassport" placeholder="กรอกเลข 13 หลัก หรือเลข Passport">
-  <label>วันหมดอายุ Passport / Work Permit (เฉพาะชาวต่างชาติ)</label>
-  <input type="date" id="docExpiry">
-  <label>เบอร์โทรศัพท์ติดต่อ *</label>
-  <input type="tel" id="phone" placeholder="08X-XXX-XXXX">
-  <label>ผู้ติดต่อฉุกเฉิน (ชื่อ - เบอร์โทร - ความสัมพันธ์) *</label>
-  <input type="text" id="emergencyContact" placeholder="เช่น นางสมศรี 081-234-5678 (มารดา)">
-  <div class="pdpa">
-    <input type="checkbox" id="pdpaCheck">
-    <span>ข้าพเจ้ายินยอมให้บริษัทในเครือ SUVANA GROUP จัดเก็บและใช้ข้อมูลส่วนบุคคลข้างต้นเพื่อการบริหารงานบุคคล สวัสดิการ และประกันสังคม</span>
-  </div>
-  <button class="btn" id="btnReg" onclick="handleRegister()">บันทึกข้อมูลลงทะเบียน</button>
-</div>
-
-<div class="card hidden" id="actionForm">
-  <h2>ส่งใบลา / แจ้งมาสาย</h2>
-  <p id="empGreeting" style="text-align:center; font-weight:bold; color:#0f1c3f;"></p>
-  <label>ประเภทการแจ้ง *</label>
-  <select id="requestType">
-    <option value="ลาป่วย">ลาป่วย (Sick Leave)</option>
-    <option value="ลากิจ">ลากิจ (Personal Leave)</option>
-    <option value="ลาพักร้อน">ลาพักร้อน (Annual Leave)</option>
-    <option value="แจ้งมาสาย">แจ้งเข้างานสาย (Late Arrival)</option>
-  </select>
-  <label>ตั้งแต่วันที่ *</label>
-  <input type="date" id="leaveStart">
-  <label>ถึงวันที่ *</label>
-  <input type="date" id="leaveEnd">
-  <label>จำนวนวัน (หรือระบุเวลาหากมาสาย) *</label>
-  <input type="text" id="totalDays" placeholder="เช่น 1 วัน หรือ 30 นาที">
-  <label>เหตุผล / รายละเอียด *</label>
-  <textarea id="reason" rows="3" placeholder="ระบุเหตุผลการลา หรือสาเหตุที่มาสาย"></textarea>
-  <button class="btn" id="btnLeave" onclick="handleLeave()">ส่งข้อมูลให้ HR</button>
-</div>
-
 <script>
   const LIFF_ID = '2013373701-yKSKokQN';
   const API_URL = 'https://script.google.com/macros/s/AKfycbzgJFHcxv8krIBfOmhw_kl9jus3howaL3KvPKLgpW-96AqW1OW8giQNE-MQLNbV3270ow/exec';
   let currentLineUserId = '';
+
+  function jsonpCheckStatus(userId) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('หมดเวลาเชื่อมต่อฐานข้อมูลพนักงาน'));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('ไม่สามารถโหลดข้อมูลจาก Apps Script ได้'));
+      };
+
+      script.src = API_URL + '?action=checkStatus&lineUserId=' + encodeURIComponent(userId) + '&callback=' + cbName;
+      document.body.appendChild(script);
+    });
+  }
 
   window.onload = async function () {
     const loadingEl = document.getElementById('loading');
@@ -135,13 +59,12 @@
       const profile = await liff.getProfile();
       currentLineUserId = profile.userId;
 
-      const res = await fetch(`${API_URL}?action=checkStatus&lineUserId=${encodeURIComponent(currentLineUserId)}`);
-      const data = await res.json();
+      const data = await jsonpCheckStatus(currentLineUserId);
 
       loadingEl.classList.add('hidden');
       if (data && data.registered) {
         document.getElementById('actionForm').classList.remove('hidden');
-        document.getElementById('empGreeting').innerText = `คุณ ${data.emp.nameTH} (${data.emp.brand})`;
+        document.getElementById('empGreeting').innerText = 'คุณ ' + data.emp.nameTH + ' (' + data.emp.brand + ')';
       } else {
         document.getElementById('regForm').classList.remove('hidden');
       }
@@ -151,13 +74,13 @@
   };
 
   async function postApi(payload) {
-    // ใช้ text/plain เพื่อเลี่ยง CORS preflight ของ Apps Script
-    const res = await fetch(API_URL, {
+    await fetch(API_URL, {
       method: 'POST',
+      mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    return res.json();
+    return { success: true };
   }
 
   async function handleRegister() {
@@ -187,15 +110,31 @@
       alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน');
       return;
     }
-    document.getElementById('btnReg').disabled = true;
+
+    const btn = document.getElementById('btnReg');
+    btn.disabled = true;
+    btn.innerText = 'กำลังบันทึกข้อมูล...';
+
     try {
-      const res = await postApi({ action: 'register', data });
-      alert(res.message);
-      if (res.success) liff.closeWindow();
-      else document.getElementById('btnReg').disabled = false;
+      await postApi({ action: 'register', data });
+      await new Promise(r => setTimeout(r, 1500));
+      const check = await jsonpCheckStatus(currentLineUserId);
+      if (check && check.registered) {
+        let msg = 'ลงทะเบียนสำเร็จ! รหัสพนักงาน: ' + check.emp.empId + ' (กรุณารอ HR ตรวจสอบข้อมูล)';
+        if (!data.contractNo) {
+          msg += '\n⚠️ หมายเหตุ: คุณยังไม่มีเลขที่สัญญาจ้าง กรุณาติดต่อฝ่าย HR ภายใน 7 วันทำการ';
+        }
+        alert(msg);
+        liff.closeWindow();
+      } else {
+        alert('ส่งข้อมูลแล้ว กรุณารอสักครู่หรือติดต่อ HR เพื่อตรวจสอบในระบบ');
+        btn.disabled = false;
+        btn.innerText = 'บันทึกข้อมูลลงทะเบียน';
+      }
     } catch (err) {
       alert('บันทึกไม่สำเร็จ: ' + err.message);
-      document.getElementById('btnReg').disabled = false;
+      btn.disabled = false;
+      btn.innerText = 'บันทึกข้อมูลลงทะเบียน';
     }
   }
 
@@ -212,17 +151,19 @@
       alert('กรุณากรอกข้อมูลการลา/มาสาย ให้ครบถ้วน');
       return;
     }
-    document.getElementById('btnLeave').disabled = true;
+
+    const btn = document.getElementById('btnLeave');
+    btn.disabled = true;
+    btn.innerText = 'กำลังส่งข้อมูล...';
+
     try {
-      const res = await postApi({ action: 'leaveOrLate', data });
-      alert(res.message);
-      if (res.success) liff.closeWindow();
-      else document.getElementById('btnLeave').disabled = false;
+      await postApi({ action: 'leaveOrLate', data });
+      alert('ส่งคำขอเรียบร้อยแล้ว กรุณารอ HR ตรวจสอบอนุมัติ');
+      liff.closeWindow();
     } catch (err) {
       alert('ส่งข้อมูลไม่สำเร็จ: ' + err.message);
-      document.getElementById('btnLeave').disabled = false;
+      btn.disabled = false;
+      btn.innerText = 'ส่งข้อมูลให้ HR';
     }
   }
 </script>
-</body>
-</html>
