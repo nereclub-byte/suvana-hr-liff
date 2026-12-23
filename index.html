@@ -134,14 +134,6 @@
       font-size: 13px;
     }
     .history-item:last-child { border-bottom: 0; }
-    .debug-box {
-      font-size: 11px;
-      color: var(--muted);
-      background: #eef2f1;
-      border-radius: 10px;
-      padding: 8px 10px;
-      word-break: break-all;
-    }
   </style>
 </head>
 <body>
@@ -239,15 +231,14 @@
       </div>
       <div id="leaveHistory">กำลังโหลดประวัติการลา...</div>
     </section>
-
-    <div id="debugBox" class="debug-box">debug: init...</div>
   </div>
 
   <script>
     const LIFF_ID = '2013373701-yKSKokQN';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxrvXVCMmsGACKPzww25AYcysIMo6T6QAQB1dGE0WDvxueEXohKg1LlzhBZQn8HrMDUIw/exec';
+
     const ALLOWED_TABS = ['leave', 'profile', 'summary'];
     const TAB_STORAGE_KEY = 'suvana_liff_requested_tab';
-    const SERVER_INITIAL_TAB = '<?= typeof initialTab !== "undefined" ? initialTab : "" ?>';
 
     const state = {
       lineUserId: '',
@@ -277,11 +268,9 @@
 
     function getRequestedTab() {
       const candidates = [
-        SERVER_INITIAL_TAB,
         extractTabFromString(window.location.search),
         extractTabFromString(window.location.hash),
-        extractTabFromString(window.location.href),
-        (typeof liff !== 'undefined' && liff.getDecodedIDToken) ? '' : ''
+        extractTabFromString(window.location.href)
       ];
       for (const raw of candidates) {
         const val = (raw || '').toLowerCase().trim();
@@ -292,13 +281,6 @@
       }
       const saved = (sessionStorage.getItem(TAB_STORAGE_KEY) || '').toLowerCase().trim();
       return ALLOWED_TABS.includes(saved) ? saved : '';
-    }
-
-    function updateDebug(extra = '') {
-      const el = document.getElementById('debugBox');
-      if (!el) return;
-      el.textContent =
-        `serverTab="${SERVER_INITIAL_TAB}" | saved="${sessionStorage.getItem(TAB_STORAGE_KEY) || ''}" | active="${state.activeTab}" | href=${window.location.href} ${extra}`;
     }
 
     function showAlert(msg, type = 'err') {
@@ -326,24 +308,36 @@
         document.getElementById('panel-' + name).classList.toggle('hidden', name !== target);
       });
 
-      updateDebug();
-
       if (target === 'summary' && state.lineUserId) {
         loadLeaveSummary();
       }
     }
 
-    function callServer(fnName, payload) {
-      return new Promise((resolve, reject) => {
-        if (typeof google === 'undefined' || !google.script || !google.script.run) {
-          reject(new Error('ไม่พบ google.script.run'));
-          return;
-        }
-        google.script.run
-          .withSuccessHandler(resolve)
-          .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
-          [fnName](payload);
+    async function callServer(fnName, payload) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
+            [fnName](payload);
+        });
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: fnName, payload })
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error(rawText || 'Invalid JSON response');
+      }
+      if (data && data.error) throw new Error(data.error);
+      return data;
     }
 
     async function loadEmployeeState() {
@@ -451,7 +445,10 @@
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) {
-          liff.login({ redirectUri: window.location.href });
+          const currentTab = requestedTab || 'leave';
+          liff.login({
+            redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}`
+          });
           return;
         }
         const profile = await liff.getProfile();
@@ -463,11 +460,10 @@
 
         await loadEmployeeState();
 
-        const finalTab = getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
+        const finalTab = requestedTab || getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
         switchTab(finalTab);
       } catch (err) {
         showAlert('เริ่มต้น LIFF ไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)), 'err');
-        updateDebug('err=' + (err && err.message ? err.message : String(err)));
       }
     }
 
