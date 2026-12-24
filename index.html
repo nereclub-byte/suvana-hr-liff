@@ -137,6 +137,7 @@
             <option value="ลาป่วย" id="optSick">ลาป่วย (Sick Leave)</option>
             <option value="ลากิจ" id="optPersonal">ลากิจ (Personal Leave)</option>
             <option value="พักร้อน" id="optAnnual">พักร้อน (Annual Leave)</option>
+            <option value="วันหยุดนักขัตฤกษ์" id="optHoliday">วันหยุดนักขัตฤกษ์ (Public Holiday)</option>
           </select>
         </div>
         <div class="row-2">
@@ -288,6 +289,10 @@
           <div class="stat-val" id="quotaAnnual">-</div>
         </div>
         <div class="stat">
+          <div class="stat-label" id="lblQHoliday">วันหยุดนักขัตฤกษ์คงเหลือ</div>
+          <div class="stat-val" id="quotaHoliday">-</div>
+        </div>
+        <div class="stat">
           <div class="stat-label" id="lblQLate">มาสายสะสม (ครั้ง)</div>
           <div class="stat-val" id="lateCount">-</div>
         </div>
@@ -319,6 +324,7 @@
         optSick: 'ลาป่วย (Sick Leave)',
         optPersonal: 'ลากิจ (Personal Leave)',
         optAnnual: 'พักร้อน (Annual Leave)',
+        optHoliday: 'วันหยุดนักขัตฤกษ์ (Public Holiday)',
         lblStartDate: 'วันที่เริ่มลา',
         lblEndDate: 'วันที่สิ้นสุด',
         lblReason: 'เหตุผลการลา',
@@ -346,6 +352,7 @@
         lblQSick: 'ลาป่วยคงเหลือ',
         lblQPers: 'ลากิจคงเหลือ',
         lblQAnn: 'พักร้อนคงเหลือ',
+        lblQHoliday: 'วันหยุดนักขัตฤกษ์คงเหลือ',
         lblQLate: 'มาสายสะสม (ครั้ง)',
         loadingHistory: 'กำลังโหลดประวัติการลา...',
         noHistory: 'ยังไม่มีประวัติการลา',
@@ -368,6 +375,7 @@
         optSick: 'Sick Leave',
         optPersonal: 'Personal Leave',
         optAnnual: 'Annual Leave',
+        optHoliday: 'Public Holiday',
         lblStartDate: 'Start Date',
         lblEndDate: 'End Date',
         lblReason: 'Reason',
@@ -395,6 +403,7 @@
         lblQSick: 'Sick Leave Left',
         lblQPers: 'Personal Leave Left',
         lblQAnn: 'Annual Leave Left',
+        lblQHoliday: 'Public Holiday Left',
         lblQLate: 'Late Count',
         loadingHistory: 'Loading leave history...',
         noHistory: 'No leave history yet',
@@ -432,6 +441,7 @@
       document.getElementById('optSick').textContent = t('optSick');
       document.getElementById('optPersonal').textContent = t('optPersonal');
       document.getElementById('optAnnual').textContent = t('optAnnual');
+      document.getElementById('optHoliday').textContent = t('optHoliday');
       document.getElementById('lblStartDate').textContent = t('lblStartDate');
       document.getElementById('lblEndDate').textContent = t('lblEndDate');
       document.getElementById('lblReason').textContent = t('lblReason');
@@ -460,6 +470,7 @@
       document.getElementById('lblQSick').textContent = t('lblQSick');
       document.getElementById('lblQPers').textContent = t('lblQPers');
       document.getElementById('lblQAnn').textContent = t('lblQAnn');
+      document.getElementById('lblQHoliday').textContent = t('lblQHoliday');
       document.getElementById('lblQLate').textContent = t('lblQLate');
 
       renderProfileMode();
@@ -648,6 +659,7 @@
         document.getElementById('quotaSick').textContent = q.sick ?? '-';
         document.getElementById('quotaPersonal').textContent = q.personal ?? '-';
         document.getElementById('quotaAnnual').textContent = q.annual ?? '-';
+        document.getElementById('quotaHoliday').textContent = q.holiday ?? '-';
         document.getElementById('lateCount').textContent = q.lateCount ?? 0;
 
         const items = (res && res.history) || [];
