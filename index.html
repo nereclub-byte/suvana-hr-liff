@@ -18,6 +18,8 @@
       --danger-text: #b91c1c;
       --ok-bg: #f0fdf4;
       --ok-text: #15803d;
+      --info-bg: #eff6ff;
+      --info-text: #1d4ed8;
     }
     * { box-sizing: border-box; }
     body {
@@ -35,15 +37,21 @@
       margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .avatar {
       width: 46px; height: 46px; border-radius: 999px;
       object-fit: cover; background: #cbd5e1; flex-shrink: 0;
     }
-    .brand { font-size: 12px; color: var(--primary); font-weight: 700; letter-spacing: .04em; }
-    .user-name { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .brand { font-size: 11px; color: var(--primary); font-weight: 700; letter-spacing: .04em; }
+    .user-name { font-size: 16px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-meta { font-size: 12px; color: var(--muted); }
+    .lang-select {
+      width: auto; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      border-radius: 8px; border: 1px solid var(--border); background: #f8fafc;
+    }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab-btn {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
@@ -75,6 +83,21 @@
     .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
     .alert.err { background: var(--danger-bg); color: var(--danger-text); }
     .alert.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .notice-box {
+      background: var(--info-bg); color: var(--info-text);
+      padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 12px;
+    }
+    .info-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px solid var(--border); font-size: 13px; gap: 12px;
+    }
+    .info-row:last-child { border-bottom: 0; }
+    .info-k { color: var(--muted); }
+    .info-v { font-weight: 600; text-align: right; }
+    .preview-img {
+      max-width: 100%; max-height: 180px; border-radius: 10px;
+      border: 1px solid var(--border); margin-top: 8px; display: block;
+    }
     .history-item { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
     .history-item:last-child { border-bottom: 0; }
   </style>
@@ -82,83 +105,192 @@
 <body>
   <div class="app">
     <div class="header">
-      <img id="avatar" class="avatar" alt="Avatar" />
-      <div>
-        <div class="brand">SUVANA GROUP • STAFF PORTAL</div>
-        <div id="displayName" class="user-name">กำลังโหลด...</div>
-        <div id="regBadge" class="user-meta">กำลังตรวจสอบสถานะพนักงาน</div>
+      <div class="header-left">
+        <img id="avatar" class="avatar" alt="Avatar" />
+        <div style="min-width:0">
+          <div class="brand">SUVANA GROUP • STAFF PORTAL</div>
+          <div id="displayName" class="user-name">กำลังโหลด...</div>
+          <div id="regBadge" class="user-meta">กำลังตรวจสอบสถานะพนักงาน</div>
+        </div>
       </div>
+      <select id="langSelect" class="lang-select" onchange="changeLang(this.value)" aria-label="Language">
+        <option value="TH">TH</option>
+        <option value="EN">EN</option>
+      </select>
     </div>
 
     <div id="alertBox" class="alert hidden"></div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn" data-tab="leave" onclick="switchTab('leave')">ส่งใบลา</button>
-      <button type="button" class="tab-btn" data-tab="profile" onclick="switchTab('profile')">โปรไฟล์</button>
-      <button type="button" class="tab-btn" data-tab="summary" onclick="switchTab('summary')">สรุปวันลา</button>
+      <button type="button" class="tab-btn" data-tab="leave" id="tabBtnLeave" onclick="switchTab('leave')">ส่งใบลา</button>
+      <button type="button" class="tab-btn" data-tab="profile" id="tabBtnProfile" onclick="switchTab('profile')">โปรไฟล์</button>
+      <button type="button" class="tab-btn" data-tab="summary" id="tabBtnSummary" onclick="switchTab('summary')">สรุปวันลา</button>
     </div>
 
+    <!-- PANEL: LEAVE -->
     <section id="panel-leave" class="card hidden">
-      <h3 style="margin-top:0">ส่งใบลา / Leave Form</h3>
+      <h3 style="margin-top:0" id="hLeave">ส่งใบลา / Leave Form</h3>
       <form id="leaveForm" onsubmit="handleLeaveSubmit(event)">
         <div class="field">
-          <label for="leaveType">ประเภทการลา</label>
+          <label for="leaveType" id="lblLeaveType">ประเภทการลา</label>
           <select id="leaveType" required>
-            <option value="ลาป่วย">ลาป่วย (Sick Leave)</option>
-            <option value="ลากิจ">ลากิจ (Personal Leave)</option>
-            <option value="พักร้อน">พักร้อน (Annual Leave)</option>
+            <option value="ลาป่วย" id="optSick">ลาป่วย (Sick Leave)</option>
+            <option value="ลากิจ" id="optPersonal">ลากิจ (Personal Leave)</option>
+            <option value="พักร้อน" id="optAnnual">พักร้อน (Annual Leave)</option>
           </select>
         </div>
         <div class="row-2">
           <div class="field">
-            <label for="startDate">วันที่เริ่มลา</label>
+            <label for="startDate" id="lblStartDate">วันที่เริ่มลา</label>
             <input type="date" id="startDate" required />
           </div>
           <div class="field">
-            <label for="endDate">วันที่สิ้นสุด</label>
+            <label for="endDate" id="lblEndDate">วันที่สิ้นสุด</label>
             <input type="date" id="endDate" required />
           </div>
         </div>
         <div class="field">
-          <label for="leaveReason">เหตุผลการลา</label>
-          <textarea id="leaveReason" rows="3" placeholder="ระบุเหตุผลสั้นๆ"></textarea>
+          <label for="leaveReason" id="lblReason">เหตุผลการลา</label>
+          <textarea id="leaveReason" rows="3"></textarea>
         </div>
         <button type="submit" class="btn" id="btnLeaveSubmit">ส่งคำขอลา</button>
       </form>
     </section>
 
+    <!-- PANEL: PROFILE -->
     <section id="panel-profile" class="card hidden">
-      <h3 style="margin-top:0">ลงทะเบียน / อัปเดตข้อมูลพนักงาน</h3>
+      <h3 style="margin-top:0" id="hProfile">ลงทะเบียนพนักงานใหม่</h3>
+
+      <!-- แสดงเมื่อยังไม่ได้ลงทะเบียน -->
       <form id="profileForm" onsubmit="handleProfileSubmit(event)">
-        <div class="field">
-          <label for="empCode">รหัสพนักงาน</label>
-          <input type="text" id="empCode" placeholder="เช่น SVN-001" required />
-        </div>
-        <div class="field">
-          <label for="fullName">ชื่อ-นามสกุล</label>
-          <input type="text" id="fullName" required />
-        </div>
         <div class="row-2">
           <div class="field">
-            <label for="department">แผนก / สาขา</label>
-            <input type="text" id="department" placeholder="เช่น Suvana Phuket" required />
+            <label for="brand" id="lblBrand">แบรนด์ / สาขา</label>
+            <select id="brand" required>
+              <option value="SUVANA">SUVANA</option>
+              <option value="SUVANA PHUKET">SUVANA PHUKET</option>
+              <option value="SUVANA MACCHA">SUVANA MACCHA</option>
+              <option value="NERE CLUB">NERE CLUB</option>
+              <option value="GULA CAFE">GULA CAFE</option>
+            </select>
           </div>
           <div class="field">
-            <label for="phone">เบอร์โทรศัพท์</label>
+            <label for="position" id="lblPosition">ตำแหน่ง</label>
+            <input type="text" id="position" required />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="empType" id="lblEmpType">ประเภทการจ้าง</label>
+            <select id="empType" required>
+              <option value="รายเดือน">รายเดือน / Full-time</option>
+              <option value="รายวัน">รายวัน / Part-time</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="startWorkDate" id="lblStartWork">วันที่เริ่มงาน</label>
+            <input type="date" id="startWorkDate" required />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="nationality" id="lblNationality">สัญชาติ</label>
+            <input type="text" id="nationality" placeholder="เช่น ไทย / Myanmar" required />
+          </div>
+          <div class="field">
+            <label for="titleName" id="lblTitle">คำนำหน้า</label>
+            <select id="titleName" required>
+              <option value="นาย">นาย / Mr.</option>
+              <option value="นางสาว">นางสาว / Ms.</option>
+              <option value="นาง">นาง / Mrs.</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fullNameTH" id="lblFullNameTH">ชื่อ-นามสกุล (ภาษาไทย)</label>
+          <input type="text" id="fullNameTH" required />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="fullNameEN" id="lblFullNameEN">ชื่อ-นามสกุล (ภาษาอังกฤษ)</label>
+            <input type="text" id="fullNameEN" required />
+          </div>
+          <div class="field">
+            <label for="nickname" id="lblNickname">ชื่อเล่น</label>
+            <input type="text" id="nickname" required />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="dob" id="lblDob">วันเกิด</label>
+            <input type="date" id="dob" required />
+          </div>
+          <div class="field">
+            <label for="phone" id="lblPhone">เบอร์โทรศัพท์</label>
             <input type="tel" id="phone" required />
           </div>
         </div>
-        <button type="submit" class="btn" id="btnProfileSave">บันทึกข้อมูลพนักงาน</button>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="idPassport" id="lblIdPassport">เลขบัตรประชาชน / Passport</label>
+            <input type="text" id="idPassport" required />
+          </div>
+          <div class="field">
+            <label for="docExpiry" id="lblDocExpiry">วันหมดอายุเอกสาร</label>
+            <input type="date" id="docExpiry" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="emergencyContact" id="lblEmergency">ผู้ติดต่อฉุกเฉิน (ชื่อ + เบอร์โทร)</label>
+          <input type="text" id="emergencyContact" placeholder="เช่น คุณสมชาย 081-234-5678" required />
+        </div>
+
+        <div class="field">
+          <label for="docFile" id="lblDocFile">แนบภาพบัตรประชาชน / Passport</label>
+          <input type="file" id="docFile" accept="image/*" required onchange="handleDocPreview(event)" />
+          <img id="docPreview" class="preview-img hidden" alt="Document preview" />
+        </div>
+
+        <button type="submit" class="btn" id="btnProfileSave">ส่งข้อมูลลงทะเบียน</button>
       </form>
+
+      <!-- แสดงเมื่อลงทะเบียนแล้ว (โหมดดูข้อมูล + แจ้งแก้ไขในแชท) -->
+      <div id="registeredView" class="hidden">
+        <div class="notice-box" id="manualEditNotice">
+          รบกวนส่งข้อมูลที่ต้องการแก้ไข หรือ อัพเดทมาในแชทได้เลยค่ะ<br />
+          Please send the information you want to update or revise directly in this chat.
+        </div>
+        <div id="empInfoList"></div>
+      </div>
     </section>
 
+    <!-- PANEL: SUMMARY -->
     <section id="panel-summary" class="card hidden">
-      <h3 style="margin-top:0">สรุปวันลาของฉัน / My Leave Summary</h3>
+      <h3 style="margin-top:0" id="hSummary">สรุปวันลาของฉัน</h3>
       <div class="stats">
-        <div class="stat"><div class="stat-label">ลาป่วยคงเหลือ</div><div class="stat-val" id="quotaSick">-</div></div>
-        <div class="stat"><div class="stat-label">ลากิจคงเหลือ</div><div class="stat-val" id="quotaPersonal">-</div></div>
-        <div class="stat"><div class="stat-label">พักร้อนคงเหลือ</div><div class="stat-val" id="quotaAnnual">-</div></div>
-        <div class="stat"><div class="stat-label">มาสายสะสม (ครั้ง)</div><div class="stat-val" id="lateCount">-</div></div>
+        <div class="stat">
+          <div class="stat-label" id="lblQSick">ลาป่วยคงเหลือ</div>
+          <div class="stat-val" id="quotaSick">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="lblQPers">ลากิจคงเหลือ</div>
+          <div class="stat-val" id="quotaPersonal">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="lblQAnn">พักร้อนคงเหลือ</div>
+          <div class="stat-val" id="quotaAnnual">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="lblQLate">มาสายสะสม (ครั้ง)</div>
+          <div class="stat-val" id="lateCount">-</div>
+        </div>
       </div>
       <div id="leaveHistory">กำลังโหลดประวัติการลา...</div>
     </section>
@@ -170,8 +302,174 @@
 
     const ALLOWED_TABS = ['leave', 'profile', 'summary'];
     const TAB_STORAGE_KEY = 'suvana_liff_requested_tab';
+    const LANG_STORAGE_KEY = 'suvana_liff_lang';
 
-    const state = { lineUserId: '', profile: null, isRegistered: false, activeTab: 'leave' };
+    const I18N = {
+      TH: {
+        loading: 'กำลังโหลด...',
+        checking: 'กำลังตรวจสอบสถานะพนักงาน',
+        regDone: 'ลงทะเบียนแล้ว',
+        regNotYet: 'ยังไม่ได้ลงทะเบียนพนักงาน',
+        checkFail: 'ตรวจสอบสถานะไม่สำเร็จ',
+        tabLeave: 'ส่งใบลา',
+        tabProfile: 'โปรไฟล์',
+        tabSummary: 'สรุปวันลา',
+        hLeave: 'ส่งใบลา',
+        lblLeaveType: 'ประเภทการลา',
+        optSick: 'ลาป่วย (Sick Leave)',
+        optPersonal: 'ลากิจ (Personal Leave)',
+        optAnnual: 'พักร้อน (Annual Leave)',
+        lblStartDate: 'วันที่เริ่มลา',
+        lblEndDate: 'วันที่สิ้นสุด',
+        lblReason: 'เหตุผลการลา',
+        reasonPlaceholder: 'ระบุเหตุผลสั้นๆ',
+        btnLeaveSubmit: 'ส่งคำขอลา',
+        hProfileNew: 'ลงทะเบียนพนักงานใหม่',
+        hProfileView: 'ข้อมูลพนักงานของฉัน',
+        lblBrand: 'แบรนด์ / สาขา',
+        lblPosition: 'ตำแหน่ง',
+        lblEmpType: 'ประเภทการจ้าง',
+        lblStartWork: 'วันที่เริ่มงาน',
+        lblNationality: 'สัญชาติ',
+        lblTitle: 'คำนำหน้า',
+        lblFullNameTH: 'ชื่อ-นามสกุล (ภาษาไทย)',
+        lblFullNameEN: 'ชื่อ-นามสกุล (ภาษาอังกฤษ)',
+        lblNickname: 'ชื่อเล่น',
+        lblDob: 'วันเกิด',
+        lblPhone: 'เบอร์โทรศัพท์',
+        lblIdPassport: 'เลขบัตรประชาชน / Passport',
+        lblDocExpiry: 'วันหมดอายุเอกสาร',
+        lblEmergency: 'ผู้ติดต่อฉุกเฉิน (ชื่อ + เบอร์โทร)',
+        lblDocFile: 'แนบภาพบัตรประชาชน / Passport',
+        btnProfileSave: 'ส่งข้อมูลลงทะเบียน',
+        hSummary: 'สรุปวันลาของฉัน',
+        lblQSick: 'ลาป่วยคงเหลือ',
+        lblQPers: 'ลากิจคงเหลือ',
+        lblQAnn: 'พักร้อนคงเหลือ',
+        lblQLate: 'มาสายสะสม (ครั้ง)',
+        loadingHistory: 'กำลังโหลดประวัติการลา...',
+        noHistory: 'ยังไม่มีประวัติการลา',
+        registerFirst: 'กรุณาลงทะเบียนข้อมูลพนักงานก่อนส่งใบลา',
+        saveOk: 'ส่งข้อมูลลงทะเบียนเรียบร้อยแล้ว รอ HR ตรวจสอบ',
+        leaveOk: 'ส่งคำขอลาเรียบร้อยแล้ว',
+        needDoc: 'กรุณาแนบภาพบัตรประชาชนหรือ Passport'
+      },
+      EN: {
+        loading: 'Loading...',
+        checking: 'Checking employee status...',
+        regDone: 'Registered',
+        regNotYet: 'Not registered yet',
+        checkFail: 'Failed to check status',
+        tabLeave: 'Leave Request',
+        tabProfile: 'Profile',
+        tabSummary: 'Leave Summary',
+        hLeave: 'Leave Request Form',
+        lblLeaveType: 'Leave Type',
+        optSick: 'Sick Leave',
+        optPersonal: 'Personal Leave',
+        optAnnual: 'Annual Leave',
+        lblStartDate: 'Start Date',
+        lblEndDate: 'End Date',
+        lblReason: 'Reason',
+        reasonPlaceholder: 'Enter brief reason',
+        btnLeaveSubmit: 'Submit Leave Request',
+        hProfileNew: 'New Staff Registration',
+        hProfileView: 'My Employee Profile',
+        lblBrand: 'Brand / Branch',
+        lblPosition: 'Position',
+        lblEmpType: 'Employment Type',
+        lblStartWork: 'Start Date',
+        lblNationality: 'Nationality',
+        lblTitle: 'Title',
+        lblFullNameTH: 'Full Name (Thai)',
+        lblFullNameEN: 'Full Name (English)',
+        lblNickname: 'Nickname',
+        lblDob: 'Date of Birth',
+        lblPhone: 'Phone Number',
+        lblIdPassport: 'Thai ID / Passport No.',
+        lblDocExpiry: 'Document Expiry Date',
+        lblEmergency: 'Emergency Contact (Name + Phone)',
+        lblDocFile: 'Upload Thai ID / Passport Photo',
+        btnProfileSave: 'Submit Registration',
+        hSummary: 'My Leave Summary',
+        lblQSick: 'Sick Leave Left',
+        lblQPers: 'Personal Leave Left',
+        lblQAnn: 'Annual Leave Left',
+        lblQLate: 'Late Count',
+        loadingHistory: 'Loading leave history...',
+        noHistory: 'No leave history yet',
+        registerFirst: 'Please complete staff registration before requesting leave.',
+        saveOk: 'Registration submitted. Waiting for HR verification.',
+        leaveOk: 'Leave request submitted successfully.',
+        needDoc: 'Please attach a photo of your Thai ID or Passport.'
+      }
+    };
+
+    const state = {
+      lang: localStorage.getItem(LANG_STORAGE_KEY) === 'EN' ? 'EN' : 'TH',
+      lineUserId: '',
+      profile: null,
+      employee: null,
+      isRegistered: false,
+      activeTab: 'leave',
+      docBase64: '',
+      docMimeType: 'image/jpeg'
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.TH[key] || key;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang.toLowerCase();
+      document.getElementById('langSelect').value = state.lang;
+      document.getElementById('tabBtnLeave').textContent = t('tabLeave');
+      document.getElementById('tabBtnProfile').textContent = t('tabProfile');
+      document.getElementById('tabBtnSummary').textContent = t('tabSummary');
+
+      document.getElementById('hLeave').textContent = t('hLeave');
+      document.getElementById('lblLeaveType').textContent = t('lblLeaveType');
+      document.getElementById('optSick').textContent = t('optSick');
+      document.getElementById('optPersonal').textContent = t('optPersonal');
+      document.getElementById('optAnnual').textContent = t('optAnnual');
+      document.getElementById('lblStartDate').textContent = t('lblStartDate');
+      document.getElementById('lblEndDate').textContent = t('lblEndDate');
+      document.getElementById('lblReason').textContent = t('lblReason');
+      document.getElementById('leaveReason').placeholder = t('reasonPlaceholder');
+      document.getElementById('btnLeaveSubmit').textContent = t('btnLeaveSubmit');
+
+      document.getElementById('hProfile').textContent = state.isRegistered ? t('hProfileView') : t('hProfileNew');
+      document.getElementById('lblBrand').textContent = t('lblBrand');
+      document.getElementById('lblPosition').textContent = t('lblPosition');
+      document.getElementById('lblEmpType').textContent = t('lblEmpType');
+      document.getElementById('lblStartWork').textContent = t('lblStartWork');
+      document.getElementById('lblNationality').textContent = t('lblNationality');
+      document.getElementById('lblTitle').textContent = t('lblTitle');
+      document.getElementById('lblFullNameTH').textContent = t('lblFullNameTH');
+      document.getElementById('lblFullNameEN').textContent = t('lblFullNameEN');
+      document.getElementById('lblNickname').textContent = t('lblNickname');
+      document.getElementById('lblDob').textContent = t('lblDob');
+      document.getElementById('lblPhone').textContent = t('lblPhone');
+      document.getElementById('lblIdPassport').textContent = t('lblIdPassport');
+      document.getElementById('lblDocExpiry').textContent = t('lblDocExpiry');
+      document.getElementById('lblEmergency').textContent = t('lblEmergency');
+      document.getElementById('lblDocFile').textContent = t('lblDocFile');
+      document.getElementById('btnProfileSave').textContent = t('btnProfileSave');
+
+      document.getElementById('hSummary').textContent = t('hSummary');
+      document.getElementById('lblQSick').textContent = t('lblQSick');
+      document.getElementById('lblQPers').textContent = t('lblQPers');
+      document.getElementById('lblQAnn').textContent = t('lblQAnn');
+      document.getElementById('lblQLate').textContent = t('lblQLate');
+
+      renderProfileMode();
+    }
+
+    function changeLang(nextLang) {
+      state.lang = nextLang === 'EN' ? 'EN' : 'TH';
+      localStorage.setItem(LANG_STORAGE_KEY, state.lang);
+      applyTranslations();
+    }
 
     function extractTabFromString(str) {
       if (!str) return '';
@@ -228,7 +526,10 @@
       ['leave', 'profile', 'summary'].forEach((name) => {
         document.getElementById('panel-' + name).classList.toggle('hidden', name !== target);
       });
-      if (target === 'summary' && state.lineUserId) loadLeaveSummary();
+
+      if (target === 'summary' && state.lineUserId) {
+        loadLeaveSummary();
+      }
     }
 
     async function callServer(fnName, payload) {
@@ -237,39 +538,110 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: fnName, payload })
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawText = await res.text();
-      if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + rawText);
       let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch (_) {
-        throw new Error('ไม่ใช่ JSON จาก GAS: ' + rawText.slice(0, 120));
-      }
+      try { data = JSON.parse(rawText); } catch (_) { throw new Error(rawText || 'Invalid JSON'); }
       if (data && data.error) throw new Error(data.error);
       return data;
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์ภาพไม่สำเร็จ'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์ไม่ใช่รูปภาพที่รองรับ'));
+          img.onload = () => {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDocPreview(e) {
+      const file = e.target.files && e.target.files[0];
+      const preview = document.getElementById('docPreview');
+      if (!file) {
+        state.docBase64 = '';
+        preview.classList.add('hidden');
+        return;
+      }
+      try {
+        state.docBase64 = await compressImageToBase64(file);
+        state.docMimeType = 'image/jpeg';
+        preview.src = 'data:image/jpeg;base64,' + state.docBase64;
+        preview.classList.remove('hidden');
+      } catch (err) {
+        state.docBase64 = '';
+        showAlert(err.message, 'err');
+      }
+    }
+
+    function renderProfileMode() {
+      const formEl = document.getElementById('profileForm');
+      const viewEl = document.getElementById('registeredView');
+      const emp = state.employee || {};
+
+      document.getElementById('hProfile').textContent = state.isRegistered ? t('hProfileView') : t('hProfileNew');
+
+      if (!state.isRegistered) {
+        formEl.classList.remove('hidden');
+        viewEl.classList.add('hidden');
+        document.getElementById('regBadge').textContent = t('regNotYet');
+        return;
+      }
+
+      formEl.classList.add('hidden');
+      viewEl.classList.remove('hidden');
+      document.getElementById('regBadge').textContent =
+        `${t('regDone')} • ${emp.brand || emp.department || ''} (${emp.empCode || '-'})`;
+
+      const rows = [
+        ['รหัสพนักงาน / ID', emp.empCode || '-'],
+        ['สถานะ / Status', emp.status || '-'],
+        ['แบรนด์ / Brand', emp.brand || emp.department || '-'],
+        ['ตำแหน่ง / Position', emp.position || '-'],
+        ['ชื่อ-สกุล (TH)', emp.fullNameTH || emp.fullName || '-'],
+        ['Full Name (EN)', emp.fullNameEN || '-'],
+        ['เบอร์โทร / Phone', emp.phone || '-'],
+        ['วันหมดอายุเอกสาร / Doc Expiry', emp.docExpiry || '-']
+      ];
+
+      document.getElementById('empInfoList').innerHTML = rows.map(([k, v]) => `
+        <div class="info-row">
+          <span class="info-k">${k}</span>
+          <span class="info-v">${v}</span>
+        </div>
+      `).join('');
     }
 
     async function loadEmployeeState() {
       try {
         const res = await callServer('getEmployeeProfile', { lineUserId: state.lineUserId });
         state.isRegistered = Boolean(res && res.registered);
-        const emp = (res && res.employee) || {};
-        document.getElementById('empCode').value = emp.empCode || '';
-        document.getElementById('fullName').value = emp.fullName || (state.profile && state.profile.displayName) || '';
-        document.getElementById('department').value = emp.department || '';
-        document.getElementById('phone').value = emp.phone || '';
-        document.getElementById('regBadge').textContent = state.isRegistered
-          ? `ลงทะเบียนแล้ว • ${emp.department || ''} (${emp.empCode || ''})`
-          : 'ยังไม่ได้ลงทะเบียนพนักงาน';
+        state.employee = (res && res.employee) || {};
+        renderProfileMode();
       } catch (err) {
-        document.getElementById('regBadge').textContent = 'ตรวจสอบสถานะไม่สำเร็จ';
-        showAlert('โหลดข้อมูลพนักงานไม่สำเร็จ: ' + err.message, 'err');
+        document.getElementById('regBadge').textContent = t('checkFail');
+        showAlert(err.message, 'err');
       }
     }
 
     async function loadLeaveSummary() {
       const historyEl = document.getElementById('leaveHistory');
-      historyEl.textContent = 'กำลังโหลดประวัติการลา...';
+      historyEl.textContent = t('loadingHistory');
       try {
         const res = await callServer('getLeaveSummary', { lineUserId: state.lineUserId });
         const q = (res && res.quota) || {};
@@ -280,39 +652,54 @@
 
         const items = (res && res.history) || [];
         if (!items.length) {
-          historyEl.textContent = 'ยังไม่มีประวัติการลา';
+          historyEl.textContent = t('noHistory');
           return;
         }
         historyEl.innerHTML = items.map((row) => `
           <div class="history-item">
-            <strong>${row.type || '-'}</strong> • ${row.startDate || ''} ถึง ${row.endDate || ''}
-            <div style="color:var(--muted)">สถานะ: ${row.status || '-'} ${row.reason ? '— ' + row.reason : ''}</div>
+            <strong>${row.type || '-'}</strong> • ${row.startDate || ''} - ${row.endDate || ''}
+            <div style="color:var(--muted)">${row.status || '-'} ${row.reason ? '— ' + row.reason : ''}</div>
           </div>
         `).join('');
       } catch (err) {
-        historyEl.textContent = 'โหลดสรุปวันลาไม่สำเร็จ';
-        showAlert('โหลดสรุปวันลาไม่สำเร็จ: ' + err.message, 'err');
+        historyEl.textContent = err.message;
       }
     }
 
     async function handleProfileSubmit(e) {
       e.preventDefault();
       hideAlert();
+      if (!state.docBase64) {
+        showAlert(t('needDoc'), 'err');
+        return;
+      }
       const btn = document.getElementById('btnProfileSave');
       btn.disabled = true;
       try {
-        await callServer('updateEmployeeProfile', {
+        await callServer('registerNewEmployee', {
           lineUserId: state.lineUserId,
-          empCode: document.getElementById('empCode').value.trim(),
-          fullName: document.getElementById('fullName').value.trim(),
-          department: document.getElementById('department').value.trim(),
-          phone: document.getElementById('phone').value.trim()
+          brand: document.getElementById('brand').value,
+          position: document.getElementById('position').value.trim(),
+          empType: document.getElementById('empType').value,
+          startDate: document.getElementById('startWorkDate').value,
+          nationality: document.getElementById('nationality').value.trim(),
+          title: document.getElementById('titleName').value,
+          fullNameTH: document.getElementById('fullNameTH').value.trim(),
+          fullNameEN: document.getElementById('fullNameEN').value.trim(),
+          nickname: document.getElementById('nickname').value.trim(),
+          dob: document.getElementById('dob').value,
+          phone: document.getElementById('phone').value.trim(),
+          idPassport: document.getElementById('idPassport').value.trim(),
+          docExpiry: document.getElementById('docExpiry').value,
+          emergencyContact: document.getElementById('emergencyContact').value.trim(),
+          language: state.lang,
+          docBase64: state.docBase64,
+          docMimeType: state.docMimeType
         });
-        state.isRegistered = true;
-        showAlert('บันทึกข้อมูลพนักงานเรียบร้อยแล้ว', 'ok');
+        showAlert(t('saveOk'), 'ok');
         await loadEmployeeState();
       } catch (err) {
-        showAlert('บันทึกไม่สำเร็จ: ' + err.message, 'err');
+        showAlert(err.message, 'err');
       } finally {
         btn.disabled = false;
       }
@@ -323,7 +710,7 @@
       hideAlert();
       if (!state.isRegistered) {
         switchTab('profile');
-        showAlert('กรุณาลงทะเบียนข้อมูลพนักงานก่อนส่งใบลา', 'err');
+        showAlert(t('registerFirst'), 'err');
         return;
       }
       const btn = document.getElementById('btnLeaveSubmit');
@@ -337,34 +724,41 @@
           reason: document.getElementById('leaveReason').value.trim()
         });
         document.getElementById('leaveForm').reset();
-        showAlert('ส่งคำขอลาเรียบร้อยแล้ว', 'ok');
+        showAlert(t('leaveOk'), 'ok');
       } catch (err) {
-        showAlert('ส่งใบลาไม่สำเร็จ: ' + err.message, 'err');
+        showAlert(err.message, 'err');
       } finally {
         btn.disabled = false;
       }
     }
 
     async function initApp() {
+      applyTranslations();
       const requestedTab = getRequestedTab();
       switchTab(requestedTab || 'leave');
+
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) {
           const currentTab = requestedTab || 'leave';
-          liff.login({ redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}` });
+          liff.login({
+            redirectUri: `https://nereclub-byte.github.io/suvana-hr-liff/?tab=${currentTab}`
+          });
           return;
         }
         const profile = await liff.getProfile();
         state.profile = profile;
         state.lineUserId = profile.userId;
-        document.getElementById('displayName').textContent = profile.displayName || 'พนักงาน';
+
+        document.getElementById('displayName').textContent = profile.displayName || 'Staff';
         if (profile.pictureUrl) document.getElementById('avatar').src = profile.pictureUrl;
+
         await loadEmployeeState();
+
         const finalTab = requestedTab || getRequestedTab() || (state.isRegistered ? 'leave' : 'profile');
         switchTab(finalTab);
       } catch (err) {
-        showAlert('เริ่มต้น LIFF ไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)), 'err');
+        showAlert('LIFF Error: ' + (err && err.message ? err.message : String(err)), 'err');
       }
     }
 
